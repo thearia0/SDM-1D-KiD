@@ -62,7 +62,7 @@ def parse_arguments():
 
 # %% ---------------------- HELPER FUNCTION DEFINITIONS ---------------------- #
 def make_directories(
-    path2ensemble, tmppath, sharepath, binpath, postprocpath, savefigpath=None
+    path2ensemble, tmppath, sharepath, binpath, postprocpath, savefigpaths=None
 ):
     if not path2ensemble.exists():
         logger.warning(
@@ -75,8 +75,9 @@ def make_directories(
     binpath.mkdir(exist_ok=True, parents=False)
     postprocpath.mkdir(exist_ok=True, parents=False)
 
-    if savefigpath is not None:
-        savefigpath.mkdir(exist_ok=True, parents=False)
+    if savefigpaths is not None:
+        for figpath in savefigpaths:
+            figpath.mkdir(exist_ok=True, parents=False)
 
 
 def generate_random_alpha_seeds(ensemble_size):
@@ -91,7 +92,7 @@ def generate_random_alpha_seeds(ensemble_size):
 
 # %% ----------------------- MAIN FUNCTION DEFINITIONS ----------------------- #
 def inputfiles(
-    path2build, tmppath, sharepath, binpath, savefigpath, ensemble_name, ensemble_size
+    path2build, tmppath, sharepath, binpath, figpath, ensemble_name, ensemble_size
 ):
     from pathlib import Path
 
@@ -248,7 +249,7 @@ def inputfiles(
             print_info=print_info,
             show_figures=show_figures,
             save_figures=save_figures,
-            savefigpath=savefigpath,
+            savefigpath=figpath,
             figlabel=figlabel,
         )
 
@@ -300,6 +301,31 @@ def postprocess(tmppath, binpath, postprocpath):
         )
 
 
+def plot_results(postprocpath, ensemble_name, figpath):
+    import glob
+    import os
+    from pathlib import Path
+
+    from sdm_1d_kid.cleo import plot
+
+    ensemble_datasets = sorted(glob.glob(os.path.join(postprocpath, "*.zarr")))
+    if not ensemble_datasets:
+        raise ValueError(
+            f"Cannot plot Cleo: no ensemble dataset found in search of {postprocpath}"
+        )
+    elif len(ensemble_datasets) > 1:
+        raise ValueError(
+            f"Cannot plot Cleo: search of {postprocpath} is ambiguous, more than one ensemble dataset found"
+        )
+    else:
+        ensemble_dataset = Path(ensemble_datasets[0])
+        if ensemble_dataset != postprocpath / f"{ensemble_name}.zarr":
+            logger.warning(
+                "plotting of Cleo ensemble dataset which doesn't match the ensemble name"
+            )
+        plot.main(ensemble_dataset=ensemble_dataset, savefigpath=figpath)
+
+
 # %% ----------------------------- MAIN PROGRAM ------------------------------ #
 def main():
     ### --- SCRIPT INPUT PARAMETERS --- ###
@@ -318,7 +344,7 @@ def main():
     sharepath = path2ensemble / "share"
     binpath = path2ensemble / "bin"
     postprocpath = path2ensemble / "postproc"
-    savefigpath = binpath
+    resultspath = postprocpath / "results"
 
     if do_inputfiles:
         logger.info("generating inputfiles")
@@ -328,14 +354,14 @@ def main():
             sharepath,
             binpath,
             postprocpath,
-            savefigpath=savefigpath,
+            savefigpaths=[binpath, resultspath],
         )
         inputfiles(
             path2build,
             tmppath,
             sharepath,
             binpath,
-            savefigpath,
+            binpath,
             ensemble_name,
             ensemble_size,
         )
@@ -353,7 +379,7 @@ def main():
 
     if do_plot:
         logger.info("plotting results of Cleo 1-D KiD")
-        # plot_results() ###WIP
+        plot_results(postprocpath, ensemble_name, resultspath)
         logger.info("plotting results of Cleo 1-D KiD -> completed")
 
     if not do_inputfiles and not do_run and not do_postproc and not do_plot:
