@@ -173,7 +173,7 @@ def generate_superdroplet_initial_conditions_file(
 
     import sdm_1d_kid.common as cmn
     from sdm_1d_kid.cleo.helpers import alpha_sampling_wrapper as asw
-    from sdm_1d_kid.cleo.helpers import get_initial_pressure_profile as gipp
+    from sdm_1d_kid.cleo.helpers import get_relative_density_profile as grdp
 
     ### --- load configuration --- ###
     with open(config_filename) as config_file:
@@ -210,18 +210,19 @@ def generate_superdroplet_initial_conditions_file(
     numconc_tolerance = (
         0.001  # 0.1% tolerance on actual numconc not being equal to input numconc
     )
-    xi_by_pressure = sds_init[
-        "xi_by_pressure"
-    ]  # if True, initialise superdroplets according to pressure profile
+    xi_by_dry_air_density = sds_init[
+        "xi_by_dry_air_density"
+    ]  # if True, initialise superdroplets according to dry air density profile
 
-    ### --- If Initialise Superdroplets According to Pressure profile --- ###
-    press, press_ref = None, None
-    if xi_by_pressure:
+    ### --- If Initialise Superdroplets According to Dry Air Density Profile --- ###
+    if xi_by_dry_air_density:
         kid_config = cnfg["kid_config"]
-        press, press_ref = gipp.get_initial_pressure_profile(
+        relative_dry_air_density = grdp.get_relative_dry_air_density_profile(
             grid_filename,
             kid_config,
         )
+    else:
+        relative_dry_air_density = None
 
     ### --- Choice of Droplet Dry Radii (i.e. mass of solute) Generator --- ###
     dryr_sf = 1.0  # scale factor for dry radii [m]
@@ -249,9 +250,7 @@ def generate_superdroplet_initial_conditions_file(
         coord3gen,
         coord1gen,
         coord2gen,
-        xi_by_pressure=xi_by_pressure,
-        press=press,
-        press_ref=press_ref,
+        xi_proportional=relative_dry_air_density,
     )
     geninitconds.generate_initial_superdroplet_conditions(
         initattrsgen,

@@ -33,8 +33,8 @@ The same in Cleo and PySDM
 - **Aerosol spectrum:** default is a lognormal with 40 nm geometric mean radius
   and geometric standard deviation 1.4, sampled over the same 9.52–168 nm
   range (``cmn.get_initial_spectrum_and_size_range``).
-- **Number concentration:** a uniform 50 cm⁻³ when ``xi_by_pressure`` and
-  ``xi_by_dry_air_density`` are both ``False``.
+- **Number concentration:** a uniform 50 cm⁻³ when ``xi_by_dry_air_density``
+  for both Cleo and PySDM is ``False``.
 - **Radius sampling:** α = 1.0 alpha sampling with quasirandom radii, and
   independent seeds for radii, positions and collisions.
 
@@ -54,8 +54,9 @@ Differences current settings cannot remove
     - Cleo (Simmel et al. (2002) in the collision kernel; Rogers / Gunn & Kinzer 1949 for sedimentation)
     - PySDM (Gunn & Kinzer 1949; ``Formulae`` default)
     - Affects collisions and to a probably negligible extent sedimentation
-- **if ``xi_by_pressure != False and xi_by_dry_air_density != False``**
+- **superdroplet generation at bottom boundaries** if ``xi_by_dry_air_density != False``**
     - (###WIP) the two models don't scale the number concentration the same way yet.
+    - (###WIP) Cleo doesn't generate superdroplets using alpha sampling during runtime
 - **Particle reservoir below the surface**
     - Cleo uses circa. 25m grid-box which refreshes each time-step
     - PySDM uses gridboxes down to circa. -950m which supplies aerosol from below
