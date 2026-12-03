@@ -351,7 +351,7 @@ def open_run(rundir, sddiags_every, rho_sol):
         ("RH", "rh", 1, {"units": "%"}),
         ("cloud_water_mixing_ratio", "qcloud", 1, {"units": "g/kg"}),
         ("rain_water_mixing_ratio", "qrain", 1, {"units": "g/kg"}),
-        ("liquid_water_mixing_ratio", "qcond", 1, {"units": "g/kg"}),
+        ("liquid_water_mixing_ratio", "qliq", 1, {"units": "g/kg"}),
         ("na", "numconc_aerosol", 1e-6, {"units": "cm^-3"}),
         ("nc", "numconc_cloud", 1e-6, {"units": "cm^-3"}),
         ("nr", "numconc_rain", 1e-6, {"units": "cm^-3"}),
@@ -478,19 +478,19 @@ def add_liquid_water(ds):
     liquid water path, and the total number of superdroplets.
 
     PySDM's liquid water is the water mass of all particles (cloud, rain and haze), excluding
-    the solute mass, as in Cleo's "qcond". (A difference is in Cleo's "lwc" and "lwp" are
+    the solute mass, as in Cleo's "qliq". (A difference is in Cleo's "lwc" and "lwp" are
     calculated from massmom1, so they include the solute mass.) PySDM's mixing ratio is per mass
-    of dry air, so LWC = qcond * rhod. LWP is the finite-volume sum of LWC * dz over gridboxes
+    of dry air, so LWC = qliq * rhod. LWP is the finite-volume sum of LWC * dz over gridboxes
     above the surface (z >= 0), so the superdroplet reservoir below the surface is excluded.
 
     Args:
         ds (xarray.Dataset): Dataset with "numconc_aerosol", "numconc_cloud", "numconc_rain"
-          [cm^-3], "qcond" [g/kg] and "rhod" [kg m^-3] and gridbox bounds (see add_height).
+          [cm^-3], "qliq" [g/kg] and "rhod" [kg m^-3] and gridbox bounds (see add_height).
     """
     numconc = (ds.numconc_aerosol + ds.numconc_cloud + ds.numconc_rain).assign_attrs(
         units="cm^-3", long_name="droplet number concentration"
     )
-    lwc = (ds.qcond * ds.rhod).assign_attrs(  # [g/kg] * [kg m^-3] = [g m^-3]
+    lwc = (ds.qliq * ds.rhod).assign_attrs(  # [g/kg] * [kg m^-3] = [g m^-3]
         units="g m^-3",
         long_name="liquid water content",
         description="(excludes solute mass)",
@@ -675,9 +675,9 @@ def add_var_metadata(ds, cloud_water_radius_range, rain_water_radius_range):
             "long_name": "rain water mass mixing ratio",
             "description": f"({rain}; excludes solute mass)",
         },
-        "qcond": {
+        "qliq": {
             "long_name": "liquid water mass mixing ratio",
-            "description": "liquid water only (excludes solute mass in calculation)",
+            "description": "liquid water only (all droplets; excludes solute mass)",
         },
         "numconc_aerosol": {
             "long_name": "aerosol (unactivated) particle number concentration",

@@ -23,7 +23,6 @@ cleo_build_flags="-DCLEO_PYTHON=${python}"
 make_clean=false                                           # == "true" or otherwise false
 executable="cleo_python_bindings"
 path2source=${path2sdm1dkid}/src/extern/cleo
-cleo_yac_module_path="${path2build}/_deps/cleo-src/libs/configuration/cmake"
 cmake_nproc=16
 ### ---------------------------------------------------- ###
 
@@ -42,6 +41,9 @@ then
     echo "Error: build directory cannot match source directory"
     exit 1
 fi
+mkdir -p "${path2build}"
+path2build="$(cd "${path2build}" && pwd)"
+cleo_yac_module_path="${path2build}/_deps/cleo-src/libs/configuration/cmake"
 ### ---------------------------------------------------- ###
 
 ### ----------------- set Cleo flags ------------------- ###

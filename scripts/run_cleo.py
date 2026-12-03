@@ -125,8 +125,8 @@ def inputfiles(
     alpha_seeds = generate_random_alpha_seeds(
         ensemble_size
     )  # seeds for random number generator for alpha sampling (seed = an integer)
-    xi_by_pressure = (
-        False  # if True, initialise superdroplets according to pressure profile
+    xi_by_dry_air_density = (
+        False  # if True, initialise superdroplets according to dry air density profile
     )
 
     ### KiD Dynamics
@@ -210,7 +210,7 @@ def inputfiles(
             "nsupers_pergbx": nsupers_pergbx,
             "alpha": alpha,
             "alpha_seed": alpha_seeds[n],
-            "xi_by_pressure": xi_by_pressure,
+            "xi_by_dry_air_density": xi_by_dry_air_density,
             "wmax_const": wmax_const,
             "tscale_const": tscale_const,
             "is_exner_novapour": is_exner_novapour,
