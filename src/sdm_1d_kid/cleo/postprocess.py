@@ -617,14 +617,33 @@ def add_var_metadata(ds):
         "totnsupers": {"long_name": "total number of superdroplets in domain"},
         "press": {"long_name": "air pressure"},
         "qcond": {
-            "long_name": "liquid water mass mixing ratio",
-            "description": "liquid water only (excludes solute mass in calculation)",
+            "long_name": "liquid water mass mixing ratio from gridbox state",
+            "description": "liquid water only (excludes solute mass)",
         },
         "qvap": {"long_name": "water vapour mass mixing ratio"},
         "temp": {"long_name": "air temperature"},
         "uvel": {"long_name": "eastward (x) wind velocity"},
         "vvel": {"long_name": "northward (y) wind velocity"},
         "wvel": {"long_name": "vertical (z) wind velocity"},
+        "qcloud": {
+            "long_name": "cloud water mass mixing ratio",
+            "description": "(CLOUDDROP_RADIUS <= radius < RAINDROP_RADIUS; "
+            "excludes solute mass; radius includes solute volume)",
+        },
+        "qrain": {
+            "long_name": "rain water mass mixing ratio",
+            "description": "(radius >= RAINDROP_RADIUS; "
+            "excludes solute mass; radius includes solute volume)",
+        },
+        "qaero": {
+            "long_name": "aerosol (solute) mass mixing ratio",
+            "description": "(radius < CLOUDDROP_RADIUS; "
+            "solute mass only; radius includes water volume)",
+        },
+        "qliq": {
+            "long_name": "liquid water mass mixing ratio",
+            "description": "liquid water only (all droplets; excludes solute mass)",
+        },
     }
     return ds.assign(
         {
