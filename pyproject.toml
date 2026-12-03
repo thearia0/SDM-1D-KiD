@@ -28,7 +28,7 @@ dependencies = [
   "PyMPDATA-examples",
   "pysdm",
   "ruamel.yaml",
-	"scipy",
+  "scipy",
   "xarray",
   "zarr",
 ]
@@ -38,6 +38,7 @@ dev = [
   {include-group = "pre-commit"},
   {include-group = "test"},
   {include-group = "docs"},
+  "ipykernel>=7.4.0",
 ]
 pre-commit = [
     "pre-commit",
