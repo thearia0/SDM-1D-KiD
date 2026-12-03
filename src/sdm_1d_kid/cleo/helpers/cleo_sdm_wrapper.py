@@ -67,6 +67,7 @@ class CleoSDMWrapper:
             cleo.cleo_initialize(config)
 
         self.microphys = CleoSDM(
+            config_filename,
             config,
             is_motion,
             t_start,
@@ -85,6 +86,8 @@ class CleoSDMWrapper:
         self.TEMP0 = 273.15  # Temperature [K]
         self.P0 = 100000.0  # Pressure [Pa]
         self.W0 = 1.0  # Velocity [m/s]
+
+        self.t_mdl = t_start  # keeping track of the current time of microphysics [s]
 
     def initialize(self) -> int:
         """Initialise the microphysics scheme.
@@ -105,6 +108,8 @@ class CleoSDMWrapper:
         Returns:
             int: 0 upon successful finalisation.
         """
+        self.microphys.at_last_step(self.t_mdl)
+        self.microphys.after_timestepping()
 
         return 0
 
@@ -132,6 +137,7 @@ class CleoSDMWrapper:
         thermo.vvel /= self.W0
 
         self.microphys.run(timestep)
+        self.t_mdl += timestep
 
         # re-dimensionlise variables
         thermo.press *= self.P0

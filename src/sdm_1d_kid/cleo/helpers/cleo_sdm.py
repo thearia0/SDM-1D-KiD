@@ -14,7 +14,7 @@ https://opensource.org/licenses/BSD-3-Clause
 -----
 File Description:
 class and functions for handing setup and running of Cleo via python bindings,
-functions adapted from CLEO v0.64.0 python_bindings example.
+functions adapted from CLEO v0.78.3 python_bindings example.
 NOTE: To use the wrapper, you must first export "CLEO_PYTHON_BINDINGS".
 E.g. if python bindings are built in $HOME/SDM-1D-KiD/build/, do:
 export CLEO_PYTHON_BINDINGS=$HOME/SDM-1D-KiD/build/_deps/cleo-build/cleo_python_bindings/
@@ -27,7 +27,6 @@ from mpi4py import MPI
 
 sys.path.append(os.environ["CLEO_PYTHON_BINDINGS"])
 import cleo_python_bindings as cleo
-from cleo_python_bindings import coupldyn_numpy
 
 
 def mpi_info(comm):
@@ -39,7 +38,7 @@ def mpi_info(comm):
     print("--------------------------------------")
 
 
-def create_sdm(config, tsteps, is_motion):
+def create_sdm(config_filename, config, tsteps, is_motion):
     print("CLEO STATUS: creating GridboxMaps")
     gbxmaps = cleo.create_cartesian_maps(
         config.get_ngbxs(),
@@ -49,26 +48,29 @@ def create_sdm(config, tsteps, is_motion):
 
     print("CLEO STATUS: creating Observer")
     store = cleo.FSStore(config.get_zarrbasedir())
-    dataset = cleo.SimpleDataset(store)
+    dataset = cleo.SimpleDataset(config_filename.resolve(), store)
     obs = cleo.pycreate_observer(config, tsteps, dataset, store)
 
-    print("CLEO STATUS: creating MicrophysicalProcess")
+    print("CLEO STATUS: creating Microphysical Process")
     micro = cleo.pycreate_microphysical_process(
         config, tsteps
     )  # config gives microphysics
 
     if is_motion:
-        print("CLEO STATUS: creating Superdroplet Movement")
+        print("CLEO STATUS: creating Superdroplet Movement with Motion")
         motion = cleo.create_cartesian_predcorr_motion(config, tsteps.get_motionstep())
     else:
         print("CLEO STATUS: creating Superdroplet Movement without Motion")
         motion = cleo.create_cartesian_predcorr_motion(config, False)
+
     transport = cleo.CartesianTransportAcrossDomain()
     boundary_conditions = cleo.AddSupersToDomain(config.get_addsuperstodomain())
     move = cleo.CartesianMoveSupersInDomain(motion, transport, boundary_conditions)
 
     print("CLEO STATUS: creating SDM Methods")
-    sdm = cleo.CartesianSDMMethods(tsteps.get_couplstep(), gbxmaps, micro, move, obs)
+    sdm = cleo.CartesianSDMMethods(
+        tsteps.get_couplstep(), gbxmaps, micro, move, obs
+    )  # microphysics determined by settings for microphysics given in config
 
     print(f"CLEO STATUS: SDM created with couplstep = {sdm.get_couplstep()}")
     return sdm, dataset, store
@@ -97,6 +99,7 @@ def prepare_to_timestep_sdm(config, sdm):
 class CleoSDM:
     def __init__(
         self,
+        config_filename,
         config,
         is_motion,
         t_start,
@@ -122,12 +125,15 @@ class CleoSDM:
         assert cleo.realtime2step(timestep) == tsteps.get_couplstep(), (
             "timestep and SDM coupling not equal"
         )
+        assert tsteps.get_t_end() % tsteps.get_couplstep() == 0, (
+            "t_end must be a multiple of the coupling timestep for this example"
+        )
 
         self.t_sdm = cleo.realtime2step(
             t_start
         )  # convert from seconds to model timesteps (!)
 
-        self.coupldyn = coupldyn_numpy.NumpyDynamics(
+        self.coupldyn = cleo.coupldyn_numpy.NumpyDynamics(
             tsteps.get_couplstep(),
             press,
             temp,
@@ -137,9 +143,11 @@ class CleoSDM:
             uvel,
             vvel,
         )
-        self.comms = coupldyn_numpy.NumpyComms()
+        self.comms = cleo.coupldyn_numpy.NumpyComms()
 
-        self.sdm, self.dataset, self.store = create_sdm(config, tsteps, is_motion)
+        self.sdm, self.dataset, self.store = create_sdm(
+            config_filename, config, tsteps, is_motion
+        )
         self.sdm, self.gbxs, self.allsupers = prepare_to_timestep_sdm(config, self.sdm)
 
     def run(self, timestep):
@@ -165,9 +173,19 @@ class CleoSDM:
 
             self.sdm.run_step(self.t_sdm, t_sdm_next, self.gbxs, self.allsupers)
 
-            if self.t_sdm % self.sdm.get_couplstep() == 0:
+            if t_sdm_next % self.sdm.get_couplstep() == 0:
                 self.comms.send_dynamics(
                     self.sdm.gbxmaps, self.gbxs, self.allsupers, self.coupldyn
                 )
 
             self.t_sdm = t_sdm_next
+
+    def at_last_step(self, t_end):
+        assert self.t_sdm == cleo.realtime2step(t_end), (
+            f"timestepping didn't reach the last timestep correctly: "
+            f"t_sdm = {self.t_sdm} != t_end"
+        )
+        self.sdm.at_last_step(self.t_sdm, self.gbxs, self.allsupers)
+
+    def after_timestepping(self):
+        self.sdm.obs.after_timestepping()
