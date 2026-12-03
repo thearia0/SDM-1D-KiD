@@ -12,9 +12,9 @@ for an ensemble of runs of the bulk scheme 1-D KiD. For each member of the
 ensemble, it consists of 4 stages:
 
 1. :ref:`generating inputfiles<do_inputfiles_bulk>`
-2. :ref:`running, i.e. time-stepping, the bulk scheme 1-D KiD model<do_run_model_bulk>`
-3. :ref:`post-processing the bulk scheme 1-D KiD output<do_postprocess_bulk>`
-4. :ref:`plotting "quicklooks" of the post-processed results<do_plot_results_bulk>`
+2. :ref:`running, i.e. time-stepping, the bulk scheme 1-D KiD model<do_run_bulk>`
+3. :ref:`post-processing the bulk scheme 1-D KiD output<do_postproc_bulk>`
+4. :ref:`plotting of the post-processed results<do_plot_bulk>`
 
 Each stage can be turned on (the default is off) by calling ``run_bulk_scheme.py``
 with the associated flag for that stage, e.g. to run all the stages for
@@ -23,7 +23,7 @@ an ensemble called "your_ensemble" consisting of 3 runs you would do:
 .. code-block:: console
 
   $ uv run python ./scripts/run_bulk_scheme.py /path/to/your/build "your_ensemble" 3 \
-      --do_inputfiles --do_run_model --do_postprocess --do_plot_results
+      --do_inputfiles --do_run --do_postproc --do_plot
 
 To make things potentially easier, you can also choose to call this script through
 the bash script ``run_sdm_1d_kid.sh``:
@@ -38,7 +38,7 @@ E.g. on Levante:
 .. code-block:: console
 
   $ ./scripts/bash/run_sdm_1d_kid.sh levante bulk \
-       "--do_inputfiles --do_run_model --do_postprocess --do_plot_results" \
+       "--do_inputfiles --do_run --do_postproc --do_plot" \
        ./ ./build $(uv run which python)
 
 The following sections describe each stage in a bit more detail.
@@ -59,10 +59,10 @@ in your ensemble, call:
 
 This will actually just make some directories so that you can run the model.
 The actually configuration of the model for each run is set in the
-``--do_run_model`` stage, through a python dictionary.
+``--do_run`` stage, through a python dictionary.
 
 
-.. _do_run_model_bulk:
+.. _do_run_bulk:
 
 Running, i.e. Time-stepping, the Model
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -84,15 +84,15 @@ run in ``/path/to/your/build/bulk_scheme/your_ensemble/bin/``.
 *NOTE:* The bulk scheme is deterministic, so all members of an ensemble are
 identical. It therefore doesn't make sense to run more than one member, however,
 you will still want to post-process the raw output as if it was an
-ensemble (see :ref:`do_postprocess_bulk`).
+ensemble (see :ref:`do_postproc_bulk`).
 
 
-.. _do_postprocess_bulk:
+.. _do_postproc_bulk:
 
 Post-Processing the Output
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Run the ``--do_postprocess`` stage to combine the ``.zarr`` output of all the runs in
+Run the ``--do_postproc`` stage to combine the ``.zarr`` output of all the runs in
 your ensemble into a single post-processed dataset (see
 ``src/sdm_1d_kid/pympdata_driver/bulk_scheme/postprocess.py`` for details). By default,
 this dataset is written in ``/path/to/your/build/bulk_scheme/your_ensemble/postproc/``
@@ -136,8 +136,8 @@ range). To compare with Cleo's superdroplet diagnostics, select their times inst
 e.g. ``ds_bulk_matched.sel(time=ds_cleo.time_sds)``.
 
 
-.. _do_plot_results_bulk:
+.. _do_plot_bulk:
 
-Plotting the "Quicklooks"
-~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Plotting the Post-Processed Results
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ###WIP
