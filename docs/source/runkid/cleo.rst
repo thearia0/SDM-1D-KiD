@@ -60,7 +60,7 @@ it consists of 4 stages:
 1. :ref:`generating inputfiles<do_inputfiles_cleo>`
 2. :ref:`running, i.e. time-stepping, the Cleo 1-D KiD model<do_run_cleo>`
 3. :ref:`post-processing the Cleo 1-D KiD output<do_postproc_cleo>`
-4. :ref:`plotting "quicklooks" of the post-processed results<do_plot_cleo>`
+4. :ref:`plotting of the post-processed results<do_plot_cleo>`
 
 Each stage can be turned on (the default is off) by calling ``run_cleo.py``
 with the associated flag for that stage, e.g. to run all the stages for
@@ -201,8 +201,8 @@ Sanity check: integrating back the normalised distributions should recover the t
 
 .. _do_plot_cleo:
 
-Plotting the "Quicklooks"
-~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Plotting the Post-Processed Results
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ###WIP
 
 

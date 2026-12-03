@@ -14,8 +14,8 @@ https://opensource.org/licenses/BSD-3-Clause
 -----
 File Description:
 This script runs the entire workflow for the Cleo 1-D KiD (generate inputfiles,
-run model, post-process output and plot quickplots). It assumes you have already
-compiled Cleo's python bindings.
+run model, post-process output and plot results of an ensemble). It assumes
+you have already compiled Cleo's python bindings.
 """
 
 # %% ---------------------------- GLOBAL IMPORTS ----------------------------- #
@@ -54,7 +54,7 @@ def parse_arguments():
     parser.add_argument(
         "--do_plot",
         action="store_true",  # default is False
-        help="Plot quickplot results",
+        help="Plot post-processed results",
     )
 
     return parser.parse_args()

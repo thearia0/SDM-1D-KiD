@@ -14,7 +14,7 @@ ensemble, it consists of 4 stages:
 1. :ref:`generating inputfiles<do_inputfiles_pysdm>`
 2. :ref:`running, i.e. time-stepping, the PySDM 1-D KiD model<do_run_pysdm>`
 3. :ref:`post-processing the PySDM 1-D KiD output<do_postproc_pysdm>`
-4. :ref:`plotting "quicklooks" of the post-processed results<do_plot_pysdm>`
+4. :ref:`plotting of the post-processed results<do_plot_pysdm>`
 
 Each stage can be turned on (the default is off) by calling ``run_pysdm.py``
 with the associated flag for that stage, e.g. to run all the stages for
@@ -156,8 +156,8 @@ You may also find it helpful to read our Sections on :ref:`normalising_distribs`
 
 .. _do_plot_pysdm:
 
-Plotting the "Quicklooks"
-~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Plotting the Post-Processed Results
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ###WIP
 
 

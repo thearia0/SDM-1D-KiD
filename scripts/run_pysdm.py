@@ -13,8 +13,8 @@ License: BSD 3-Clause "New" or "Revised" License
 https://opensource.org/licenses/BSD-3-Clause
 -----
 File Description:
-This script runs the entire workflow for the PySDM 1-D KiD (generate input,
-run model, post-process output and plot quickplots).
+This script runs the entire workflow for the PySDM 1-D KiD (generate inputfiles,
+run model, post-process output and plot results of an ensemble).
 """
 
 # %% ---------------------------- GLOBAL IMPORTS ----------------------------- #
@@ -53,7 +53,7 @@ def parse_arguments():
     parser.add_argument(
         "--do_plot",
         action="store_true",  # default is False
-        help="Plot quickplot results",
+        help="Plot post-processed results",
     )
 
     return parser.parse_args()

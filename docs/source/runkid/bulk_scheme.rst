@@ -14,7 +14,7 @@ ensemble, it consists of 4 stages:
 1. :ref:`generating inputfiles<do_inputfiles_bulk>`
 2. :ref:`running, i.e. time-stepping, the bulk scheme 1-D KiD model<do_run_bulk>`
 3. :ref:`post-processing the bulk scheme 1-D KiD output<do_postproc_bulk>`
-4. :ref:`plotting "quicklooks" of the post-processed results<do_plot_bulk>`
+4. :ref:`plotting of the post-processed results<do_plot_bulk>`
 
 Each stage can be turned on (the default is off) by calling ``run_bulk_scheme.py``
 with the associated flag for that stage, e.g. to run all the stages for
@@ -138,6 +138,6 @@ e.g. ``ds_bulk_matched.sel(time=ds_cleo.time_sds)``.
 
 .. _do_plot_bulk:
 
-Plotting the "Quicklooks"
-~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Plotting the Post-Processed Results
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ###WIP

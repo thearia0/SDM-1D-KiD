@@ -53,7 +53,7 @@ def quickplot_moisture(
         line = {5: ":", 7: "--", 9: "-", 11: "-.", 60: ":"}
         color = {5: "grey", 7: "black", 9: "darkblue", 11: "violet", 60: "darkred"}
 
-    ### plot and save quicklook
+    ### plot of moisture from single run
     figname = run_name + "_moisture.png"
     fig = plot_with_iterations(
         var="q_cond",
