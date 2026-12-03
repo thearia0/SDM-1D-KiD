@@ -42,17 +42,17 @@ def parse_arguments():
         help="Generate config, grid, and superdroplet initial condition files",
     )
     parser.add_argument(
-        "--do_run_model",
+        "--do_run",
         action="store_true",  # default is False
         help="Run Cleo 1-D KiD",
     )
     parser.add_argument(
-        "--do_postprocess",
+        "--do_postproc",
         action="store_true",  # default is False
         help="Post-process output",
     )
     parser.add_argument(
-        "--do_plot_results",
+        "--do_plot",
         action="store_true",  # default is False
         help="Plot quickplot results",
     )
@@ -306,9 +306,9 @@ def main():
     args = parse_arguments()
     path2build = args.path2build.resolve()
     do_inputfiles = args.do_inputfiles
-    do_run_model = args.do_run_model
-    do_postprocess = args.do_postprocess
-    do_plot_results = args.do_plot_results
+    do_run = args.do_run
+    do_postproc = args.do_postproc
+    do_plot = args.do_plot
     ensemble_name = args.ensemble_name
     ensemble_size = args.ensemble_size
 
@@ -341,27 +341,22 @@ def main():
         )
         logger.info("generating inputfiles -> completed")
 
-    if do_run_model:
+    if do_run:
         logger.info("running Cleo 1-D KiD model")
         run_model(path2build, tmppath)
         logger.info("running Cleo 1-D KiD model -> completed")
 
-    if do_postprocess:
+    if do_postproc:
         logger.info("post-processing Cleo 1-D KiD output")
         postprocess(tmppath, binpath, postprocpath)
         logger.info("post-processing Cleo 1-D KiD output -> completed")
 
-    if do_plot_results:
+    if do_plot:
         logger.info("plotting results of Cleo 1-D KiD")
         # plot_results() ###WIP
         logger.info("plotting results of Cleo 1-D KiD -> completed")
 
-    if (
-        not do_inputfiles
-        and not do_run_model
-        and not do_postprocess
-        and not do_plot_results
-    ):
+    if not do_inputfiles and not do_run and not do_postproc and not do_plot:
         logger.warning("run Cleo called without any action")
 
 
