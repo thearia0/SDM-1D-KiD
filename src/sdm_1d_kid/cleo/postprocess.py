@@ -426,6 +426,7 @@ def open_ensemble(
     from pathlib import Path
 
     import xarray as xr
+    from cleopy.sdmout_src import open_cleo_zarr as ocz
 
     gbxvols = gbxs["gbxvols"][0, 0, :]
 
@@ -437,17 +438,14 @@ def open_ensemble(
             "raggedcount", errors="ignore"
         )
 
-    ds = xr.open_mfdataset(
-        run_datasets,
-        engine="zarr",
-        combine="nested",
-        concat_dim="ensemble",
-        preprocess=preprocess,
-        consolidated=False,
+    ds = xr.concat(
+        [preprocess(ocz.open_cleo_zarr(d)) for d in run_datasets],
+        dim="ensemble",
         data_vars="all",
         coords="minimal",
         compat="override",
         join="exact",
+        combine_attrs="override",
     )
 
     members = [Path(d).stem for d in run_datasets]
@@ -582,9 +580,9 @@ def add_var_metadata(ds):
     """Add a "long_name" attribute (and a "description" for some variables) to each of Cleo's
     output variables.
 
-    Existing attributes (e.g. "units", or a "long_name" already written by Cleo) are never
-    overwritten; only missing attributes are added. Raindrops are droplets with
-    radius >= 40 microns (see Cleo's libs/observers/massmoments_observer.hpp). Variables that
+    Existing attributes (e.g. "long_name" already written by Cleo) are overwritten;
+    Cleo's other attributes (e.g. "units" and "standard_name") are kept. Raindrops are droplets with
+    radius >= RAINDROP_RADIUS (see Cleo's libs/cleoconstants.hpp). Variables that
     are not in the dataset are skipped.
     """
     attrs = {
@@ -594,7 +592,7 @@ def add_var_metadata(ds):
         },
         "massmom0_raindrops": {
             "long_name": "0th mass moment of raindrop distribution",
-            "description": "number of raindrops in gridbox (radius >= 40 microns)",
+            "description": "number of raindrops in gridbox (radius >= RAINDROP_RADIUS)",
         },
         "massmom1": {
             "long_name": "1st mass moment of droplet distribution",
@@ -602,7 +600,7 @@ def add_var_metadata(ds):
         },
         "massmom1_raindrops": {
             "long_name": "1st mass moment of raindrop distribution",
-            "description": "mass of raindrops in gridbox (radius >= 40 microns; "
+            "description": "mass of raindrops in gridbox (radius >= RAINDROP_RADIUS; "
             "includes droplet solute mass)",
         },
         "massmom2": {
@@ -613,7 +611,7 @@ def add_var_metadata(ds):
         "massmom2_raindrops": {
             "long_name": "2nd mass moment of raindrop distribution",
             "description": "proxy for radar reflectivity of raindrops "
-            "(Rayleigh regime; radius >= 40 microns; includes droplet solute mass)",
+            "(Rayleigh regime; radius >= RAINDROP_RADIUS; includes droplet solute mass)",
         },
         "nsupers": {"long_name": "number of superdroplets in gridbox"},
         "totnsupers": {"long_name": "total number of superdroplets in domain"},
@@ -630,8 +628,8 @@ def add_var_metadata(ds):
     }
     return ds.assign(
         {
-            # existing attributes come last so they take precedence over the new ones
-            name: ds[name].assign_attrs({**var_attrs, **ds[name].attrs})
+            # new attributes come last so they take precedence over Cleo's existing ones
+            name: ds[name].assign_attrs({**ds[name].attrs, **var_attrs})
             for name, var_attrs in attrs.items()
             if name in ds
         }
@@ -639,11 +637,8 @@ def add_var_metadata(ds):
 
 
 def add_setup_metadata(ds, setup_filename):
-    """Copy the contents of Cleo's setup .txt file into the dataset's global attributes."""
-    from pathlib import Path
-
+    """Copy the path to one setup .txt file into the dataset's global attributes."""
     return ds.assign_attrs(
-        cleo_setup=Path(setup_filename).read_text(),
         cleo_setup_filename=str(setup_filename),
     )
 
