@@ -2,6 +2,25 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## [v0.5.0](https://github.com/yoctoyotta1024/SDM-1D-KiD/compare/04ca454beab7f509cdba4f98580ef1f7d49c4c4e..v0.5.0) - 2026-12-03
+#### Continuous Integration
+- remove redundant python version - ([032d7ac](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/032d7ac6f52cb1354e0b588fa60682f8cb50cee5)) - clara.bayley
+#### Features
+- add metadata for new post-processed variables in cleo output - ([fe686d4](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/fe686d4c3687d1cda12b8c364df6f27da3e303b1)) - clara.bayley
+#### Miscellaneous Chores
+- temporary pin for cleopy source - ([3044446](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/3044446bdece5b3664fbec6e3ecc009cd7c37993)) - clara.bayley
+- update pinned python version - ([08db77f](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/08db77fcf22a4fcbc873d5cfac72cba296837feb)) - clara.bayley
+- update cleo version - ([f88e30d](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/f88e30d30699e33f162c9fae66a569c2395d3b61)) - clara.bayley
+#### Performance Improvements
+- allow relative paths in compiling bindings script - ([04ca454](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/04ca454beab7f509cdba4f98580ef1f7d49c4c4e)) - clara.bayley
+#### Refactoring
+- edit pysdm postprocessing to match cleo - ([2a28a59](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/2a28a59009343fb2a99f895f4586bb23158baa8c)) - clara.bayley
+- handle updates in cleo's output in post-processing ensemble - ([e95a17f](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/e95a17f2de9222b511041db517ae9552a905a1b7)) - clara.bayley
+- use new cleo xi_proportional feature to initialise number concentration relative to dry air density - ([e234da8](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/e234da8129c93219b587f280ed68404fc6087e44)) - clara.bayley
+- update cleo calls to python bindings to be uptodate with current cleo version - ([c89e2d6](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/c89e2d63b3833219592536147dea4329c2671b01)) - clara.bayley
+
+- - -
+
 ## [v0.4.0](https://github.com/yoctoyotta1024/SDM-1D-KiD/compare/2baae7441fbe53a16fa13447190d6bd3a0284470..v0.4.0) - 2026-11-25
 #### Bug Fixes
 - missing logger arg - ([28de19d](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/28de19d60c58e54ce0847535a057736c75eab12e)) - clara.bayley
