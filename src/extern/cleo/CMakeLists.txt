@@ -32,10 +32,10 @@ FetchContent_Declare(
   cleo
   DOWNLOAD_EXTRACT_TIMESTAMP TRUE
   GIT_REPOSITORY https://github.com/yoctoyotta1024/CLEO.git
-  GIT_TAG v0.71.0
+  GIT_TAG 0d3cbbd74a1ffc5affeda5b8b611219d0e2dbbc1
 )
 FetchContent_MakeAvailable(cleo)
-message(STATUS "Cleo version v0.71.0, installation in: ${CLEO_BINARY_DIR}")
+message(STATUS "Cleo version 0d3cbbd (main after v0.78.2), installation in: ${CLEO_BINARY_DIR}")
 
 # print default compiler flags
 message(STATUS "CLEO primary CMAKE_CXX_FLAGS: ${CMAKE_CXX_FLAGS}")
