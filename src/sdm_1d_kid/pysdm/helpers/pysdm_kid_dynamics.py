@@ -154,6 +154,7 @@ class PySDMKiDDynamics:
 
         self.products = []
         if settings.precip:
+            print("PYSDM STATUS: precipitation ON")
             self.add_collision_dynamic(dynamics, settings, self.products)
 
         dynamics.append(
