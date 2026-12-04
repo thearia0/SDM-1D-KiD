@@ -157,16 +157,24 @@ def convert_units(ds):
 
 
 def add_liquid_water(ds):
-    """Add liquid water content and liquid water path.
+    """Add liquid water mass mixing ratio, liquid water content and liquid water path.
+
+    The liquid water mass mixing ratio, "qliq" = qcond + qrain, is named as the total
+    liquid water of the superdroplets in the post-processed Cleo and PySDM datasets.
 
     The bulk scheme's mass mixing ratios are per unit mass of dry air (as in PyMPDATA's
     Shipway and Hill 2012 example), so LWC = rhod * qcond. LWP is the finite-volume sum of
     LWC * dz over gridboxes above the surface (z >= 0), as for Cleo.
 
     Args:
-        ds (xarray.Dataset): Dataset with "rhod" [kg m^-3], "qcond" [g/kg] and gridbox
+        ds (xarray.Dataset): Dataset with "rhod" [kg m^-3], "qcond" and "qrain" [g/kg] and gridbox
           bounds (see add_height).
     """
+    qliq = (ds.qcond + ds.qrain).assign_attrs(
+        units="g/kg",
+        long_name="liquid water mass mixing ratio",
+        description="(cloud and rain water)",
+    )
     lwc = (ds.rhod * ds.qcond).assign_attrs(
         units="g m^-3",
         long_name="liquid water content",
@@ -177,7 +185,7 @@ def add_liquid_water(ds):
         long_name="liquid water path (above surface)",
     )
 
-    return ds.assign(lwc=lwc, lwp=lwp)
+    return ds.assign(qliq=qliq, lwc=lwc, lwp=lwp)
 
 
 def add_config_metadata(ds, config):
