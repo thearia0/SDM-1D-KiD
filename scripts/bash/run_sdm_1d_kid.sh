@@ -4,12 +4,12 @@
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1
 #SBATCH --mem=10G
-#SBATCH --time=00:30:00
+#SBATCH --time=02:30:00
 #SBATCH --mail-user=clara.bayley@mpimet.mpg.de
 #SBATCH --mail-type=FAIL
 #SBATCH --account=mh0731
-#SBATCH --output=./build/log/run_sdm_1d_kid_out.%j.out
-#SBATCH --error=./build/log/run_sdm_1d_kid_err.%j.out
+#SBATCH --output=./build/log/run_sdm_1d_kid.%j.out
+#SBATCH --error=./build/log/run_sdm_1d_kid.%j.out
 
 ### script to launch python scripts for ensembles of runs of various 1-D KiD setups,
 ### either for Levante HPC or a generic "vanilla" computer.

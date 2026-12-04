@@ -44,6 +44,7 @@ from sdm_1d_kid.pysdm.helpers.settings import Settings
 
 class PySDMKiDDynamics:
     def __init__(self, kid_config, sds_init, sdm_settings, outputdata):
+        print("PYSDM STATUS: initialising KiD Dynamics")
         ### read in config directly to settings
         self.do_save_spectrum = outputdata["do_save_spectrum"]
         self.do_save_attrs = outputdata["do_save_attrs"]
@@ -139,6 +140,7 @@ class PySDMKiDDynamics:
 
         dynamics: list[Any] = [AmbientThermodynamics()]
 
+        print("PYSDM STATUS: initialising PySDM Microphysics and Output")
         if settings.enable_condensation:
             dynamics.append(
                 Condensation(
@@ -182,6 +184,7 @@ class PySDMKiDDynamics:
             )
             self.attributes["multiplicity"] *= renormalisation_factor
 
+        print("PYSDM STATUS: adding further PySDM Output Products")
         self.products += [
             PySDM_products.WaterMixingRatio(
                 name="liquid water mixing ratio",
@@ -359,6 +362,7 @@ class PySDMKiDDynamics:
                 self.save_attributes()  # superdroplet attributes
 
     def run(self):
+        print("PYSDM STATUS: starting timestepping")
         mesh = self.particulator.mesh
 
         assert "t" not in self.output_products and "z" not in self.output_products
@@ -393,6 +397,11 @@ class PySDMKiDDynamics:
             self.particulator.advance(n_steps=1)
             self.save(step + 1)
 
+        print("PYSDM STATUS: timestepping complete")
+
         Outputs = namedtuple("Outputs", "products attributes")
         output_results = Outputs(self.output_products, self.output_attributes)
+
+        print("PYSDM STATUS: run finished")
+
         return output_results
