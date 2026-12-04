@@ -201,6 +201,7 @@ class PySDMKiDDynamics:
                 radius_range=settings.rain_water_radius_range,
             ),
             PySDM_products.AmbientDryAirDensity(name="rhod"),
+            extra_products.VerticalVelocityAtCellCentre(name="wvel"),
             PySDM_products.AmbientDryAirPotentialTemperature(name="thd"),
             PySDM_products.ParticleSizeSpectrumPerVolume(
                 name="wet spectrum", radius_bins_edges=settings.r_bins_edges
@@ -361,6 +362,16 @@ class PySDMKiDDynamics:
             if self.do_save_attrs:
                 self.save_attributes()  # superdroplet attributes
 
+    def update_advector_field(self):
+        """Advance MPDATA's advector to the next timestep and upload the corresponding
+        Courant field to the Displacement dynamic (if there is one)."""
+        mpdata = self.particulator.environment.solvers
+        mpdata.update_advector_field()
+        if "Displacement" in self.particulator.dynamics:
+            self.particulator.dynamics["Displacement"].upload_courant_field(
+                (mpdata.advector / self.g_factor_vec,)
+            )
+
     def run(self):
         print("PYSDM STATUS: starting timestepping")
         mesh = self.particulator.mesh
@@ -383,18 +394,17 @@ class PySDMKiDDynamics:
             assert name not in self.output_products
             self.output_products[name] = np.asarray(edges)
 
+        # advector (and Courant field) for the step from t to t + dt is set before
+        # saving the output at t, so that saved velocities are those of the next step
+        # (as in Cleo coupled to the KiD driver)
+        self.update_advector_field()
         self.save(0)
         print_interval = max(1, self.nt // 10)
         for step in range(self.nt):
             if (step + 1) % print_interval == 0:
                 print(f"PySDM on step {step}: {step / self.nt * 100:.2f}% complete")
-            mpdata = self.particulator.environment.solvers
-            mpdata.update_advector_field()
-            if "Displacement" in self.particulator.dynamics:
-                self.particulator.dynamics["Displacement"].upload_courant_field(
-                    (mpdata.advector / self.g_factor_vec,)
-                )
             self.particulator.advance(n_steps=1)
+            self.update_advector_field()
             self.save(step + 1)
 
         print("PYSDM STATUS: timestepping complete")

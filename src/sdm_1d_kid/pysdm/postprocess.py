@@ -347,6 +347,7 @@ def open_run(rundir, sddiags_every, rho_sol):
         ("p", "press", 1 / 100, {"units": "hPa"}),
         ("T", "temp", 1, {"units": "K"}),
         ("rhod", "rhod", 1, {"units": "kg m^-3"}),
+        ("wvel", "wvel", 1, {"units": "m/s"}),
         ("thd", "thd", 1, {"units": "K"}),
         ("RH", "rh", 1, {"units": "%"}),
         ("cloud_water_mixing_ratio", "qcloud", 1, {"units": "g/kg"}),
@@ -657,6 +658,10 @@ def add_var_metadata(ds, cloud_water_radius_range, rain_water_radius_range):
     attrs = {
         "qvap": {"long_name": "water vapour mass mixing ratio"},
         "press": {"long_name": "air pressure"},
+        "wvel": {
+            "long_name": "vertical (z) wind velocity",
+            "description": "(at centre of gridbox, mean of velocities at gridbox faces)",
+        },
         "temp": {"long_name": "air temperature"},
         "rhod": {
             "long_name": "density of dry air",

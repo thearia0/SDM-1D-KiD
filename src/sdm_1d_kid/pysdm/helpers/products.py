@@ -15,7 +15,7 @@ https://opensource.org/licenses/BSD-3-Clause
 File Description:
 Helper file for extra PySDM products, so that PySDM's output can be post-processed
 into the same superdroplet diagnostics as Cleo's (mass weighted mean volume diameter,
-droplet mass and radar reflectivity distributions).
+droplet mass and radar reflectivity distributions) and Cleo's vertical wind velocity.
 """
 
 
@@ -83,6 +83,41 @@ def make_sum_per_radius_bin_product(attr, rank, unit):
 
     return SumPerRadiusBin
 
+
+def make_vertical_velocity_product():
+    """Product class for the vertical wind velocity at the centre of each gridbox [m/s],
+    as used by PySDM's Displacement dynamic to move the superdroplets.
+
+    The velocity at the lower and upper faces of each gridbox is w = C * dz / dt, where C
+    is the Courant number last uploaded to the Displacement dynamic; the value at the
+    centre is the mean of the two faces (as Cleo's "wvel", see GridboxState::wvelcentre).
+    """
+    from PySDM.products.impl import Product, register_product
+
+    @register_product()
+    class VerticalVelocityAtCellCentre(Product):
+        def __init__(self, name=None, unit="m/s"):
+            super().__init__(name=name, unit=unit)
+
+        def register(self, particulator):
+            assert "Displacement" in particulator.dynamics, (
+                "vertical velocity product requires the Displacement dynamic"
+            )
+            assert len(particulator.mesh.grid) == 1, (
+                "vertical velocity product is only implemented for 1-D"
+            )
+            super().register(particulator)
+
+        def _impl(self, **kwargs):
+            courant = self.particulator.dynamics["Displacement"].courant[0]
+            w_faces = courant.to_ndarray() * self.particulator.mesh.dz
+            w_faces /= self.particulator.dt  # [m/s] at the nz + 1 faces
+            return (w_faces[:-1] + w_faces[1:]) / 2
+
+    return VerticalVelocityAtCellCentre
+
+
+VerticalVelocityAtCellCentre = make_vertical_velocity_product()
 
 # sum over particles in each gridbox of xi * r^k for k = 0, 1, 2, 3, 4 (for D_vol and sigma)
 RadiusMoments = {rank: make_radius_moment_product(rank) for rank in range(5)}
