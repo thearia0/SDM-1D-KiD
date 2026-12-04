@@ -263,6 +263,10 @@ def save_or_show_figure(fig, savefigpath, filename):
     plt.close(fig)
 
 
+def plot_moisture_evolution(ds, model_name):
+    print("WIP")
+
+
 # %% -------------------------------- MAIN ----------------------------------- #
 def main(ensemble_dataset, model_name="", savefigpath=None):
     from pathlib import Path
