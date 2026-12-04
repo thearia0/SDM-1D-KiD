@@ -3,6 +3,7 @@
 #SBATCH --partition=compute
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1
+#SBATCH --hint=nomultithread
 #SBATCH --mem=10G
 #SBATCH --time=02:30:00
 #SBATCH --mail-user=clara.bayley@mpimet.mpg.de
@@ -34,6 +35,8 @@ path2bindings=${7:-"${path2build}"}                        # path to build direc
 ### --------- extra run parameters for Cleo ---------- ###
 cleo_ensemble_name="testing"
 cleo_ensemble_size=2
+cleo_max_parallel=1 # max. no. of ensemble members to run at the same time (1 = one after another)
+cleo_nthreads=""    # OpenMP threads per member ("" = default, see run_cleo.py)
 ### ---------------------------------------------------- ###
 
 ### ------- extra run parameters for bulk scheme ------- ###
@@ -80,6 +83,8 @@ if [[ "${model}" == "cleo" ]]; then
   echo "Cleo ensemble name=${cleo_ensemble_name}"
   echo "Cleo ensemble size=${cleo_ensemble_size}"
   echo "Cleo bindings build directory=${path2bindings}"
+  echo "Cleo max. ensemble members at the same time=${cleo_max_parallel}"
+  echo "Cleo OpenMP threads per member=${cleo_nthreads:-"(default)"}"
 fi
 
 if [[ "${model}" == "bulk" ]]; then
@@ -99,6 +104,8 @@ if [[ "${model}" == "cleo" ]]; then
   cmd="${python} ${path2sdm1dkid}/scripts/run_cleo.py \
     ${path2build} \
     --path2bindings ${path2bindings} \
+    --max_parallel ${cleo_max_parallel} \
+    ${cleo_nthreads:+--nthreads ${cleo_nthreads}} \
     ${cleo_ensemble_name} \
     ${cleo_ensemble_size} \
     ${run_flags}"

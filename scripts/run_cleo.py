@@ -62,6 +62,18 @@ def parse_arguments():
         default=None,
         help="Path to build directory of Cleo's python bindings (default is path2build)",
     )
+    parser.add_argument(
+        "--max_parallel",
+        type=int,
+        default=1,
+        help="Maximum number of ensemble members to run at the same time (default is 1, i.e. one after another)",
+    )
+    parser.add_argument(
+        "--nthreads",
+        type=int,
+        default=None,
+        help="OpenMP threads per ensemble member (default for max_parallel > 1 is available CPUs / max_parallel)",
+    )
 
     return parser.parse_args()
 
@@ -94,6 +106,16 @@ def generate_random_alpha_seeds(ensemble_size):
         int(child.generate_state(1, dtype=np.uint32)[0])
         for child in np.random.SeedSequence(base_seed).spawn(ensemble_size)
     ]
+
+
+def available_cpus():
+    """Sorted list of the CPUs this process may run on (e.g. those allocated by Slurm),
+    or of all the CPUs if the OS can't tell (e.g. on macOS)."""
+    import os
+
+    if hasattr(os, "sched_getaffinity"):
+        return sorted(os.sched_getaffinity(0))
+    return list(range(os.cpu_count()))
 
 
 # %% ----------------------- MAIN FUNCTION DEFINITIONS ----------------------- #
@@ -262,7 +284,14 @@ def inputfiles(
         gen_gbxs = False  # only need one grid file for whole ensemble of runs
 
 
-def run_model(path2bindings, tmppath):
+def run_model(path2bindings, tmppath, max_parallel=1, nthreads=None):
+    """Run each member of the ensemble (one per YAML config file in tmppath) as its own
+    OS process.
+
+    By default (max_parallel=1) members run one after another with your environment's
+    OpenMP settings (except OMP_NUM_THREADS is set to 'nthreads' if it is given).
+    For max_parallel > 1 see ``run_model_parallel``.
+    """
     import glob
     import os
     import subprocess
@@ -279,13 +308,84 @@ def run_model(path2bindings, tmppath):
         raise ValueError(
             f"Cannot run Cleo: no configuration files found in search for {tmppath}/*.yaml"
         )
+
+    if max_parallel > 1:
+        run_model_parallel(config_files, max_parallel, nthreads)
     else:
+        env = os.environ.copy()
+        env["PYTHONUNBUFFERED"] = "1"
+        if nthreads is not None:
+            env["OMP_NUM_THREADS"] = str(nthreads)
         for config_filename in config_files:
             ### equivalent to ``run.main(config_filename)`` but launches separate OS processes
             subprocess.run(
                 [sys.executable, "-m", "sdm_1d_kid.cleo.run", str(config_filename)],
+                env=env,
                 check=True,
             )
+
+
+def run_model_parallel(config_files, max_parallel, nthreads=None):
+    """Run the members of the ensemble (one per YAML config file) as their own OS
+    processes, with up to 'max_parallel' members running at the same time (limited to
+    the number of available CPUs).
+
+    Each member gets 'nthreads' OpenMP threads (default is the available CPUs divided
+    evenly between the members running at the same time) bound to its own set of CPUs
+    (via OMP_NUM_THREADS, OMP_PLACES and OMP_PROC_BIND, which are set here for each
+    member and so override any exported beforehand), so that members running at the
+    same time don't compete for the same cores. The output of each member is written to
+    a log file next to its config file.
+    """
+    import os
+    import queue
+    import subprocess
+    import sys
+    from concurrent.futures import ThreadPoolExecutor
+    from pathlib import Path
+
+    ### split available CPUs between the members that run at the same time
+    cpus = available_cpus()
+    nparallel = max(min(max_parallel, len(config_files), len(cpus)), 1)
+    nthreads = len(cpus) // nparallel if nthreads is None else nthreads
+    if nthreads < 1 or nparallel * nthreads > len(cpus):
+        raise ValueError(
+            f"Cannot run Cleo: {nparallel} member(s) x {nthreads} thread(s) doesn't fit "
+            f"on the {len(cpus)} available CPU(s)"
+        )
+    slots = queue.Queue()  # each slot is a set of CPUs free for one member
+    for n in range(nparallel):
+        slots.put(cpus[n * nthreads : (n + 1) * nthreads])
+    logger.info(
+        f"running {len(config_files)} Cleo ensemble member(s), {nparallel} at a time "
+        f"with {nthreads} OpenMP thread(s) each"
+    )
+
+    def run_member(config_filename):
+        slot = slots.get()
+        try:
+            env = os.environ.copy()
+            env["OMP_NUM_THREADS"] = str(nthreads)
+            env["OMP_PROC_BIND"] = "close"
+            env["OMP_PLACES"] = ",".join(f"{{{c}}}" for c in slot)
+            logfile = Path(config_filename).with_suffix(".log")
+            with open(logfile, "w") as log:
+                ### equivalent to ``run.main(config_filename)`` but in its own process
+                subprocess.run(
+                    [sys.executable, "-m", "sdm_1d_kid.cleo.run", str(config_filename)],
+                    env=env,
+                    stdout=log,
+                    stderr=subprocess.STDOUT,
+                    check=True,
+                )
+            logger.info(f"completed Cleo run {config_filename} (log: {logfile})")
+        finally:
+            slots.put(slot)
+
+    with ThreadPoolExecutor(max_workers=nparallel) as pool:
+        futures = [pool.submit(run_member, cnfg) for cnfg in config_files]
+        for future in futures:
+            future.result()  # re-raises the error of any member that failed
 
 
 def postprocess(tmppath, binpath, postprocpath):
@@ -380,7 +480,12 @@ def main():
 
     if do_run:
         logger.info("running Cleo 1-D KiD model")
-        run_model(path2bindings, tmppath)
+        run_model(
+            path2bindings,
+            tmppath,
+            max_parallel=args.max_parallel,
+            nthreads=args.nthreads,
+        )
         logger.info("running Cleo 1-D KiD model -> completed")
 
     if do_postproc:
