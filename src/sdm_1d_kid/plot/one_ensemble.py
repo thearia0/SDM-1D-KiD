@@ -241,7 +241,6 @@ def plot_initial_conditions(ds, model_name):
 
     for ax, letter in zip(axs, "abcdefgh"):
         ax.set_title(f"{letter})", loc="left", fontweight="bold")
-        ax.spines[["top", "right"]].set_visible(False)
 
     fig.suptitle(
         f"{model_name} KiD Initial Conditions (t = {float(ds0.time):g} s)".strip()
@@ -270,6 +269,14 @@ def plot_moisture_evolution(ds, model_name):
 # %% -------------------------------- MAIN ----------------------------------- #
 def main(ensemble_dataset, model_name="", savefigpath=None):
     from pathlib import Path
+
+    import seaborn as sns
+
+    sns.set_theme(
+        style="ticks",
+        context="notebook",
+        rc={"axes.spines.top": False, "axes.spines.right": False},
+    )
 
     ensemble_dataset = Path(ensemble_dataset)
     savefigpath = Path(savefigpath) if savefigpath is not None else None
