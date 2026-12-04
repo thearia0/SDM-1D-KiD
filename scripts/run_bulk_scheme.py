@@ -61,7 +61,7 @@ def parse_arguments():
 
 
 # %% ---------------------- HELPER FUNCTION DEFINITIONS ---------------------- #
-def make_directories(path2ensemble, binpath, postprocpath):
+def make_directories(path2ensemble, binpath, postprocpath, savefigpaths=None):
     if not path2ensemble.exists():
         logger.warning(
             "path to ensemble doesn't exist, making directory and its parents"
@@ -70,6 +70,10 @@ def make_directories(path2ensemble, binpath, postprocpath):
     path2ensemble.mkdir(exist_ok=True, parents=True)
     binpath.mkdir(exist_ok=True, parents=False)
     postprocpath.mkdir(exist_ok=True, parents=False)
+
+    if savefigpaths is not None:
+        for figpath in savefigpaths:
+            figpath.mkdir(exist_ok=True, parents=False)
 
 
 # %% ----------------------- MAIN FUNCTION DEFINITIONS ----------------------- #
@@ -150,6 +154,35 @@ def postprocess(configs, binpath, postprocpath):
         postprocess.main(configs[0], run_datasets, postprocpath=postprocpath)
 
 
+def plot_results(postprocpath, ensemble_name, figpath):
+    import glob
+    import os
+    from pathlib import Path
+
+    from sdm_1d_kid.plot import one_ensemble
+
+    ensemble_datasets = sorted(glob.glob(os.path.join(postprocpath, "*.zarr")))
+    if not ensemble_datasets:
+        raise ValueError(
+            f"Cannot plot bulk scheme: no ensemble dataset found in search of {postprocpath}"
+        )
+    elif len(ensemble_datasets) > 1:
+        raise ValueError(
+            f"Cannot plot bulk scheme: search of {postprocpath} is ambiguous, more than one ensemble dataset found"
+        )
+    else:
+        ensemble_dataset = Path(ensemble_datasets[0])
+        if ensemble_dataset != postprocpath / f"{ensemble_name}.zarr":
+            logger.warning(
+                "plotting of bulk scheme ensemble dataset which doesn't match the ensemble name"
+            )
+        one_ensemble.main(
+            ensemble_dataset=ensemble_dataset,
+            model_name="bulk scheme",
+            savefigpath=figpath,
+        )
+
+
 # %% ----------------------------- MAIN PROGRAM ------------------------------ #
 def main():
     ### --- SCRIPT INPUT PARAMETERS --- ###
@@ -166,13 +199,16 @@ def main():
     path2ensemble = path2build / "bulk_scheme" / ensemble_name
     binpath = path2ensemble / "bin"
     postprocpath = path2ensemble / "postproc"
+    resultspath = postprocpath / "results"
     configs = generate_configuration(
         path2ensemble, binpath, ensemble_name, ensemble_size
     )
 
     if do_inputfiles:
         logger.info("generating inputfiles")
-        make_directories(path2ensemble, binpath, postprocpath)
+        make_directories(
+            path2ensemble, binpath, postprocpath, savefigpaths=[resultspath]
+        )
         logger.info("generating inputfiles -> completed")
 
     if do_run:
@@ -187,7 +223,7 @@ def main():
 
     if do_plot:
         logger.info("plotting results of bulk scheme 1-D KiD")
-        # plot_results() ###WIP
+        plot_results(postprocpath, ensemble_name, resultspath)
         logger.info("plotting results of bulk scheme 1-D KiD -> completed")
 
     if not do_inputfiles and not do_run and not do_postproc and not do_plot:
