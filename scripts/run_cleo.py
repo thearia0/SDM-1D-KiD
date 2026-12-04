@@ -56,6 +56,12 @@ def parse_arguments():
         action="store_true",  # default is False
         help="Plot post-processed results",
     )
+    parser.add_argument(
+        "--path2bindings",
+        type=Path,
+        default=None,
+        help="Path to build directory of Cleo's python bindings (default is path2build)",
+    )
 
     return parser.parse_args()
 
@@ -92,7 +98,7 @@ def generate_random_alpha_seeds(ensemble_size):
 
 # %% ----------------------- MAIN FUNCTION DEFINITIONS ----------------------- #
 def inputfiles(
-    path2build, tmppath, sharepath, binpath, figpath, ensemble_name, ensemble_size
+    path2bindings, tmppath, sharepath, binpath, figpath, ensemble_name, ensemble_size
 ):
     from pathlib import Path
 
@@ -107,7 +113,7 @@ def inputfiles(
 
     ### directories and filenames for ensemble
     constants_filename = (
-        path2build / "_deps" / "cleo-src" / "libs" / "cleoconstants.hpp"
+        path2bindings / "_deps" / "cleo-src" / "libs" / "cleoconstants.hpp"
     )
     grid_filename = sharepath / "dimlessGBxboundaries.dat"
 
@@ -256,7 +262,7 @@ def inputfiles(
         gen_gbxs = False  # only need one grid file for whole ensemble of runs
 
 
-def run_model(path2build, tmppath):
+def run_model(path2bindings, tmppath):
     import glob
     import os
     import subprocess
@@ -264,7 +270,7 @@ def run_model(path2build, tmppath):
 
     ### export path to cleo_python_bindings as environment variable
     path2cleo_python_bindings = (
-        path2build / "_deps" / "cleo-build" / "cleo_python_bindings"
+        path2bindings / "_deps" / "cleo-build" / "cleo_python_bindings"
     )
     os.environ["CLEO_PYTHON_BINDINGS"] = str(path2cleo_python_bindings)
 
@@ -275,7 +281,7 @@ def run_model(path2build, tmppath):
         )
     else:
         for config_filename in config_files:
-            ### equivalent to ``run.main(config_filename)`` but launches seperate OS processes
+            ### equivalent to ``run.main(config_filename)`` but launches separate OS processes
             subprocess.run(
                 [sys.executable, "-m", "sdm_1d_kid.cleo.run", str(config_filename)],
                 check=True,
@@ -333,6 +339,9 @@ def main():
     ### --- SCRIPT INPUT PARAMETERS --- ###
     args = parse_arguments()
     path2build = args.path2build.resolve()
+    path2bindings = (
+        args.path2bindings.resolve() if args.path2bindings is not None else path2build
+    )
     do_inputfiles = args.do_inputfiles
     do_run = args.do_run
     do_postproc = args.do_postproc
@@ -359,7 +368,7 @@ def main():
             savefigpaths=[binpath, resultspath],
         )
         inputfiles(
-            path2build,
+            path2bindings,
             tmppath,
             sharepath,
             binpath,
@@ -371,7 +380,7 @@ def main():
 
     if do_run:
         logger.info("running Cleo 1-D KiD model")
-        run_model(path2build, tmppath)
+        run_model(path2bindings, tmppath)
         logger.info("running Cleo 1-D KiD model -> completed")
 
     if do_postproc:

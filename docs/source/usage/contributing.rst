@@ -45,7 +45,7 @@ The Rules on Pull Requests
     * One "contribution" may be large, but should be as small as reasonably possible.
     * One PR should contain one "contribution". A PR will not be accepted if it is deemed
       to contain many contributions that could instead logically be split into smaller PRs from
-      seperate branches.
+      separate branches.
 
 * **Contributions from a ``main`` branch will never be accepted.**
 
