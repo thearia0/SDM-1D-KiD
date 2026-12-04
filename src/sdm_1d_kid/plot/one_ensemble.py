@@ -3,8 +3,8 @@ Copyright (c) 2026 MPI-M, Clara Bayley
 
 
 ----- SDM-1D-KiD -----
-File: plot.py
-Project: cleo
+File: one_ensemble.py
+Project: plot
 Created Date: Friday 4th December 2026
 Author: Clara Bayley (CB)
 Additional Contributors:
@@ -14,7 +14,7 @@ https://opensource.org/licenses/BSD-3-Clause
 -----
 File Description:
 Plot basic results from the post-processed dataset of an ensemble of
-(one or more) runs of 1-D kid test case with Cleo.
+(one or more) runs of 1-D kid test case.
 """
 
 # %% ---------------------------- GLOBAL IMPORTS ----------------------------- #
@@ -35,6 +35,12 @@ def parse_arguments():
         help="Path to post-processed ensemble .zarr dataset",
     )
     parser.add_argument(
+        "--model_name",
+        type=str,
+        default="",
+        help="Name of model, e.g. 'Cleo', 'PySDM' or 'bulk scheme'",
+    )
+    parser.add_argument(
         "--savefigpath",
         type=Path,
         default=None,
@@ -45,10 +51,13 @@ def parse_arguments():
 
 def open_ensemble_dataset(ensemble_dataset):
     """Open (lazily) the post-processed ensemble dataset written by
-    sdm_1d_kid.cleo.postprocess.main."""
+    sdm_1d_kid.[model].postprocess.main. Exclude dataset from
+    reservoir below surface"""
     import xarray as xr
 
-    return xr.open_zarr(ensemble_dataset)
+    ds = xr.open_zarr(ensemble_dataset)
+    ds = ds.isel(height=(ds.height_lower >= 0.0).values)
+    return ds
 
 
 def label(da, units=None):
@@ -113,7 +122,7 @@ def plot_ensemble_line(ax, x, da, dim, step=None, **kwargs):
     )
 
 
-def plot_initial_conditions(ds):
+def plot_initial_conditions(ds, model_name):
     import matplotlib.pyplot as plt
 
     ds0 = ds.isel(time=0)
@@ -175,6 +184,7 @@ def plot_initial_conditions(ds):
 
     for ax in axs[:5]:
         ax.set_ylabel("height / km")
+        ax.set_ylim([0.0, float(ds.height_upper.max()) / 1000])
 
     ### --- f) time series of vertical wind velocity --- ###
     ax = axs[5]
@@ -233,7 +243,9 @@ def plot_initial_conditions(ds):
         ax.set_title(f"{letter})", loc="left", fontweight="bold")
         ax.spines[["top", "right"]].set_visible(False)
 
-    fig.suptitle(f"Cleo KiD Initial Conditions (t = {float(ds0.time):g} s)")
+    fig.suptitle(
+        f"{model_name} KiD Initial Conditions (t = {float(ds0.time):g} s)".strip()
+    )
     fig.tight_layout()
 
     return fig
@@ -252,7 +264,7 @@ def save_or_show_figure(fig, savefigpath, filename):
 
 
 # %% -------------------------------- MAIN ----------------------------------- #
-def main(ensemble_dataset, savefigpath=None):
+def main(ensemble_dataset, model_name="", savefigpath=None):
     from pathlib import Path
 
     ensemble_dataset = Path(ensemble_dataset)
@@ -269,7 +281,7 @@ def main(ensemble_dataset, savefigpath=None):
     logger.info(f"opened post-processed ensemble dataset: {ensemble_dataset}")
 
     ### --- PLOTS --- ###
-    fig = plot_initial_conditions(ds)
+    fig = plot_initial_conditions(ds, model_name)
     filename = f"initial_conditions{figlabel}.png"
     save_or_show_figure(fig, savefigpath, filename)
 
@@ -279,4 +291,6 @@ def main(ensemble_dataset, savefigpath=None):
 # %% --------------------------- RUN PROGRAM --------------------------------- #
 if __name__ == "__main__":
     args = parse_arguments()
-    main(args.ensemble_dataset, savefigpath=args.savefigpath)
+    main(
+        args.ensemble_dataset, model_name=args.model_name, savefigpath=args.savefigpath
+    )

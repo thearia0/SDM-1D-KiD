@@ -306,7 +306,7 @@ def plot_results(postprocpath, ensemble_name, figpath):
     import os
     from pathlib import Path
 
-    from sdm_1d_kid.cleo import plot
+    from sdm_1d_kid.plot import one_ensemble
 
     ensemble_datasets = sorted(glob.glob(os.path.join(postprocpath, "*.zarr")))
     if not ensemble_datasets:
@@ -323,7 +323,9 @@ def plot_results(postprocpath, ensemble_name, figpath):
             logger.warning(
                 "plotting of Cleo ensemble dataset which doesn't match the ensemble name"
             )
-        plot.main(ensemble_dataset=ensemble_dataset, savefigpath=figpath)
+        one_ensemble.main(
+            ensemble_dataset=ensemble_dataset, model_name="Cleo", savefigpath=figpath
+        )
 
 
 # %% ----------------------------- MAIN PROGRAM ------------------------------ #
