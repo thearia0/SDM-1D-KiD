@@ -140,4 +140,10 @@ e.g. ``ds_bulk_matched.sel(time=ds_cleo.time_sds)``.
 
 Plotting the Post-Processed Results
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-###WIP
+
+Run the ``--do_plot`` stage to plot the post-processed dataset using the same
+plotting script as for Cleo and PySDM (``src/sdm_1d_kid/plot/one_ensemble.py``).
+Panels of variables the bulk scheme doesn't output (e.g. droplet size distributions)
+are left empty. By default, figures of the initial conditions and of the moisture
+evolution of the ensemble are saved as ``.png`` files in
+``/path/to/your/build/bulk_scheme/your_ensemble/postproc/results/``.

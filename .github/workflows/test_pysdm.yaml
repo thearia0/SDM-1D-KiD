@@ -48,3 +48,8 @@ jobs:
         run: |
           path2build="/home/runner/work/SDM-1D-KiD/SDM-1D-KiD/build"
           uv run python ./scripts/run_pysdm.py ${path2build} "ci_test_pysdm" 2 --do_postproc
+
+      - name: Plot PySDM 1-D KiD Ensemble of Runs
+        run: |
+          path2build="/home/runner/work/SDM-1D-KiD/SDM-1D-KiD/build"
+          uv run python ./scripts/run_pysdm.py ${path2build} "ci_test_pysdm" 2 --do_plot

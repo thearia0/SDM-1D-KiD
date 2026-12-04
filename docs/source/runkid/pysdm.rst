@@ -158,7 +158,11 @@ You may also find it helpful to read our Sections on :ref:`normalising_distribs`
 
 Plotting the Post-Processed Results
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-###WIP
+
+Run the ``--do_plot`` stage to plot the post-processed dataset using the same
+plotting script as for Cleo (``src/sdm_1d_kid/plot/one_ensemble.py``). By default, figures
+of the initial conditions and of the moisture evolution of the ensemble are saved
+as ``.png`` files in ``/path/to/your/build/pysdm/your_ensemble/postproc/results/``.
 
 
 Comparison to the Cleo 1-D KiD
