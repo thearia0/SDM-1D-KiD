@@ -203,7 +203,11 @@ Sanity check: integrating back the normalised distributions should recover the t
 
 Plotting the Post-Processed Results
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-###WIP
+
+Run the ``--do_plot`` stage to plot the post-processed dataset (see
+``src/sdm_1d_kid/plot/one_ensemble.py``). By default, figures of the initial conditions
+and of the moisture evolution of the ensemble are saved as ``.png`` files in
+``/path/to/your/build/cleo/your_ensemble/postproc/results/``.
 
 
 Comparison to the PySDM 1-D KiD
