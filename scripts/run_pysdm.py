@@ -61,6 +61,12 @@ def parse_arguments():
         default=1,
         help="Maximum number of ensemble members to run at the same time (default is 1, i.e. one after another)",
     )
+    parser.add_argument(
+        "--logdir",
+        type=Path,
+        default=None,
+        help="Directory for the log files of ensemble members run in parallel (default is next to their config files)",
+    )
 
     return parser.parse_args()
 
@@ -210,7 +216,7 @@ def inputfiles(tmppath, binpath, ensemble_name, ensemble_size):
         )
 
 
-def run_model(tmppath, max_parallel=1):
+def run_model(tmppath, max_parallel=1, logdir=None):
     """Run each member of the ensemble (one per YAML config file in tmppath).
 
     By default (max_parallel=1) members run one after another in this python process.
@@ -226,7 +232,7 @@ def run_model(tmppath, max_parallel=1):
         )
 
     if max_parallel > 1:
-        run_model_parallel(config_files, max_parallel)
+        run_model_parallel(config_files, max_parallel, logdir=logdir)
     else:
         from sdm_1d_kid.pysdm import run
 
@@ -234,7 +240,7 @@ def run_model(tmppath, max_parallel=1):
             run.main(config_filename)
 
 
-def run_model_parallel(config_files, max_parallel):
+def run_model_parallel(config_files, max_parallel, logdir=None):
     """Run the members of the ensemble (one per YAML config file) as their own OS
     processes, with up to 'max_parallel' members running at the same time (limited to
     the number of available CPUs).
@@ -243,7 +249,8 @@ def run_model_parallel(config_files, max_parallel):
     JIT flags), so each member is run with one thread (NUMBA_NUM_THREADS and
     OMP_NUM_THREADS = 1, overriding any exported beforehand) so that members running at
     the same time don't over-subscribe the CPUs. The output of each member is written
-    to a log file next to its config file.
+    to a log file, "[config file name].log", in 'logdir' (default is next to its config
+    file).
     """
     import os
     import subprocess
@@ -263,6 +270,9 @@ def run_model_parallel(config_files, max_parallel):
 
     def run_member(config_filename):
         logfile = Path(config_filename).with_suffix(".log")
+        if logdir is not None:
+            logfile = Path(logdir) / logfile.name
+        logger.info(f"running PySDM run {config_filename} (log: {logfile})")
         with open(logfile, "w") as log:
             ### equivalent to ``run.main(config_filename)`` but in its own process
             subprocess.run(
@@ -272,7 +282,9 @@ def run_model_parallel(config_files, max_parallel):
                 stderr=subprocess.STDOUT,
                 check=True,
             )
-        logger.info(f"completed PySDM run {config_filename} (log: {logfile})")
+
+    if logdir is not None:
+        Path(logdir).mkdir(exist_ok=True, parents=True)
 
     with ThreadPoolExecutor(max_workers=nparallel) as pool:
         futures = [pool.submit(run_member, cnfg) for cnfg in config_files]
@@ -365,7 +377,7 @@ def main():
 
     if do_run:
         logger.info("running PySDM 1-D KiD model")
-        run_model(tmppath, max_parallel=args.max_parallel)
+        run_model(tmppath, max_parallel=args.max_parallel, logdir=args.logdir)
         logger.info("running PySDM 1-D KiD model -> completed")
 
     if do_postproc:

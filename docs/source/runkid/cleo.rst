@@ -88,7 +88,8 @@ up to ``--max_parallel N`` members at the same time. The available CPUs are then
 evenly between these members, or you can set the number of OpenMP threads per member with
 ``--nthreads``. In this case ``run_cleo.py`` sets ``OMP_NUM_THREADS``, ``OMP_PLACES`` and
 ``OMP_PROC_BIND`` for each member itself (overriding any you exported), and by default,
-the output of each member is written to a ``.log`` file next to its config file.
+the output of each member is written to a ``.log`` file next to its config file, or
+in the directory given by ``--logdir /path/to/logs``.
 
 To make things potentially easier, you can also choose to call this script through
 the bash script ``run_sdm_1d_kid.sh``:

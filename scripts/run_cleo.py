@@ -74,6 +74,12 @@ def parse_arguments():
         default=None,
         help="OpenMP threads per ensemble member (default for max_parallel > 1 is available CPUs / max_parallel)",
     )
+    parser.add_argument(
+        "--logdir",
+        type=Path,
+        default=None,
+        help="Directory for the log files of ensemble members run in parallel (default is next to their config files)",
+    )
 
     return parser.parse_args()
 
@@ -284,7 +290,7 @@ def inputfiles(
         gen_gbxs = False  # only need one grid file for whole ensemble of runs
 
 
-def run_model(path2bindings, tmppath, max_parallel=1, nthreads=None):
+def run_model(path2bindings, tmppath, max_parallel=1, nthreads=None, logdir=None):
     """Run each member of the ensemble (one per YAML config file in tmppath) as its own
     OS process.
 
@@ -310,7 +316,7 @@ def run_model(path2bindings, tmppath, max_parallel=1, nthreads=None):
         )
 
     if max_parallel > 1:
-        run_model_parallel(config_files, max_parallel, nthreads)
+        run_model_parallel(config_files, max_parallel, nthreads, logdir=logdir)
     else:
         env = os.environ.copy()
         env["PYTHONUNBUFFERED"] = "1"
@@ -325,7 +331,7 @@ def run_model(path2bindings, tmppath, max_parallel=1, nthreads=None):
             )
 
 
-def run_model_parallel(config_files, max_parallel, nthreads=None):
+def run_model_parallel(config_files, max_parallel, nthreads=None, logdir=None):
     """Run the members of the ensemble (one per YAML config file) as their own OS
     processes, with up to 'max_parallel' members running at the same time (limited to
     the number of available CPUs).
@@ -334,8 +340,9 @@ def run_model_parallel(config_files, max_parallel, nthreads=None):
     evenly between the members running at the same time) bound to its own set of CPUs
     (via OMP_NUM_THREADS, OMP_PLACES and OMP_PROC_BIND, which are set here for each
     member and so override any exported beforehand), so that members running at the
-    same time don't compete for the same cores. The output of each member is written to
-    a log file next to its config file.
+    same time don't compete for the same cores. The output of each member is written
+    to a log file, "[config file name].log", in 'logdir' (default is next to its config
+    file).
     """
     import os
     import queue
@@ -369,6 +376,9 @@ def run_model_parallel(config_files, max_parallel, nthreads=None):
             env["OMP_PROC_BIND"] = "close"
             env["OMP_PLACES"] = ",".join(f"{{{c}}}" for c in slot)
             logfile = Path(config_filename).with_suffix(".log")
+            if logdir is not None:
+                logfile = Path(logdir) / logfile.name
+            logger.info(f"running Cleo run {config_filename} (log: {logfile})")
             with open(logfile, "w") as log:
                 ### equivalent to ``run.main(config_filename)`` but in its own process
                 subprocess.run(
@@ -378,9 +388,11 @@ def run_model_parallel(config_files, max_parallel, nthreads=None):
                     stderr=subprocess.STDOUT,
                     check=True,
                 )
-            logger.info(f"completed Cleo run {config_filename} (log: {logfile})")
         finally:
             slots.put(slot)
+
+    if logdir is not None:
+        Path(logdir).mkdir(exist_ok=True, parents=True)
 
     with ThreadPoolExecutor(max_workers=nparallel) as pool:
         futures = [pool.submit(run_member, cnfg) for cnfg in config_files]
@@ -485,6 +497,7 @@ def main():
             tmppath,
             max_parallel=args.max_parallel,
             nthreads=args.nthreads,
+            logdir=args.logdir,
         )
         logger.info("running Cleo 1-D KiD model -> completed")
 
