@@ -262,8 +262,101 @@ def save_or_show_figure(fig, savefigpath, filename):
     plt.close(fig)
 
 
+def plot_ensemble_colourmap(ax, da, cbar_label, cbar_kwargs=None, **kwargs):
+    """Colourmap of 'da' (dims: height, time) with time on the x-axis and height
+    on the y-axis, and its colourbar just to the right of the axes (so that
+    the axes keep the same width as axes without a colourbar)."""
+    cax = ax.inset_axes([1.02, 0.0, 0.03, 1.0])
+    da.plot.pcolormesh(
+        ax=ax,
+        x="time",
+        y="height",
+        cbar_ax=cax,
+        cbar_kwargs={"label": cbar_label, **(cbar_kwargs or {})},
+        **kwargs,
+    )
+    ax.set_title("")
+
+
 def plot_moisture_evolution(ds, model_name):
-    print("WIP")
+    import matplotlib.pyplot as plt
+    from matplotlib.colors import TwoSlopeNorm
+
+    ds = ds.assign_coords(height=ds.height / 1000)  # [km]
+
+    fig, axs = plt.subplots(
+        nrows=4,
+        ncols=2,
+        figsize=(14, 14),
+        sharex=True,
+        gridspec_kw={"wspace": 0.45, "hspace": 0.25},
+    )
+
+    ### --- a) to f) colourmaps of ensemble mean and standard deviation --- ###
+    mean_kwargs = {
+        "qvap": {"cmap": "Blues", "vmin": 0.0, "vmax": 16.0},  # [g/kg]
+        "qliq": {"cmap": "Blues", "vmin": 0.0, "vmax": 2.0},  # [g/kg]
+        "relh": {  # diverging around saturation (100 %)
+            "cmap": "RdBu_r",
+            "norm": TwoSlopeNorm(vcenter=100.0, vmin=70.0, vmax=105.0),  # [%]
+            "cbar_kwargs": {"ticks": [70, 80, 90, 100, 102.5, 105]},
+        },
+    }
+    range_kwargs = {
+        "qvap": {"vmin": 0.0, "vmax": 0.5},
+        "qliq": {"vmin": 0.0, "vmax": 1.5},
+        "relh": {"vmin": 0.0, "vmax": 3.0},
+    }
+    for row, (name, kwargs) in enumerate(mean_kwargs.items()):
+        da = ds[name]
+        units = da.attrs.get("units", "")
+        mean = da.mean("ensemble")
+        plot_ensemble_colourmap(axs[row, 0], mean, f"mean / {units}", **kwargs)
+        plot_ensemble_colourmap(
+            axs[row, 1],
+            da.max("ensemble") - da.min("ensemble"),
+            f"range / {units}",
+            cmap="Greys",
+            **range_kwargs[name],
+        )
+        for ax in axs[row]:
+            ax.set_title(da.attrs.get("long_name", name))
+            ax.set_ylabel("height / km")
+            ax.set_xlabel("")
+
+    ### --- g) liquid water path --- ###
+    ax = axs[3, 0]
+    plot_ensemble_line(ax, ds.time, ds.lwp, "time", color="darkblue")
+    ax.set_ylabel(f"liquid water path / {ds.lwp.units}")
+    ax.set_ylim([0.0, 1.5])
+
+    ### --- h) surface precipitation rate --- ###
+    ax = axs[3, 1]
+    plot_ensemble_line(ax, ds.time, ds.surfprecip_rolling, "time", color="darkblue")
+    ax.set_ylabel(
+        f"rolling mean\nsurface precip. rate / {ds.surfprecip_rolling.units}",
+        color="darkblue",
+    )
+    ax.set_ylim(0.0, 3.0)
+    ax_b = ax.twinx()
+    ax_b.spines["right"].set_visible(True)
+    plot_ensemble_line(
+        ax_b, ds.time, ds.surfprecip_cumulative, "time", color="darkgreen"
+    )
+    ax_b.set_ylabel(
+        f"cumulative surface precip / {ds.surfprecip_cumulative.units}",
+        color="darkgreen",
+    )
+    ax_b.set_ylim(0.0, 0.35)
+
+    for ax in axs[3]:
+        ax.set_xlabel(label(ds.time))
+    for ax, letter in zip(axs.flatten(), "abcdefgh"):
+        ax.set_title(f"{letter})", loc="left", fontweight="bold")
+
+    fig.suptitle(f"{model_name} KiD Moisture Evolution".strip(), y=0.92)
+
+    return fig
 
 
 # %% -------------------------------- MAIN ----------------------------------- #
@@ -294,6 +387,10 @@ def main(ensemble_dataset, model_name="", savefigpath=None):
     ### --- PLOTS --- ###
     fig = plot_initial_conditions(ds, model_name)
     filename = f"initial_conditions{figlabel}.png"
+    save_or_show_figure(fig, savefigpath, filename)
+
+    fig = plot_moisture_evolution(ds, model_name)
+    filename = f"moisture_evolution{figlabel}.png"
     save_or_show_figure(fig, savefigpath, filename)
 
     return ds
