@@ -48,6 +48,13 @@ After making the bindings, the ``cleo_python_bindings`` python module can be use
 just like any other ordinary python module. By default, the bindings are built
 in ``/path/to/your/build/_deps/cleo-build/cleo_python_bindings/``.
 
+The build directory, ``/path/to/your/build/``, of the bindings can be different to
+the build directory you use to run the 1-D KiD (see :ref:`below<running_cleo>`),
+e.g. so that you separate the build of the bindings from the "build" of your
+KiD ensembles (their inputs and outputs).
+
+
+.. _running_cleo:
 
 Running Cleo
 -------------
@@ -71,13 +78,19 @@ an ensemble called "your_ensemble" consisting of 3 runs you would do:
   $ uv run python ./scripts/run_cleo.py /path/to/your/build "your_ensemble" 3 \
       --do_inputfiles --do_run --do_postproc --do_plot
 
+By default, ``run_cleo.py`` assumes Cleo's python bindings are built in the same
+directory as ``/path/to/your/build``. If you built the bindings in a different directory,
+you can give its path with the extra flag ``--path2bindings /path/to/bindings/build``.
+
 To make things potentially easier, you can also choose to call this script through
 the bash script ``run_sdm_1d_kid.sh``:
 
 .. code-block:: console
 
-  $ ./scripts/bash/run_sdm_1d_kid.sh [machine] [model] [run_flags] [path2sdm1dkid] [path2build] [python]
+  $ ./scripts/bash/run_sdm_1d_kid.sh [machine] [model] [run_flags] [path2sdm1dkid] [path2build] [python] [path2bindings]
 
+where ``path2bindings`` is optional (default is ``path2build``) and should be the
+same as the ``path2build`` you gave to ``compile_cleo_python_bindings.sh``.
 
 E.g. on Levante:
 

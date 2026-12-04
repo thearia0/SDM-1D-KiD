@@ -30,7 +30,7 @@ the bash script ``run_sdm_1d_kid.sh``:
 
 .. code-block:: console
 
-  $ ./scripts/bash/run_sdm_1d_kid.sh [machine] [model] [run_flags] [path2sdm1dkid] [path2build] [python]
+  $ ./scripts/bash/run_sdm_1d_kid.sh [machine] [model] [run_flags] [path2sdm1dkid] [path2build] [python] [path2bindings]
 
 
 E.g. on Levante:

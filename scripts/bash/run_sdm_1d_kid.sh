@@ -28,6 +28,7 @@ run_flags=${3:-""}                                         # flags to pass to ru
 path2sdm1dkid=${4:-"/home/m/m300950/SDM-1D-KiD"}           # path to SDM-1D-KiD repository
 path2build=${5:-"/home/m/m300950/SDM-1D-KiD/build"}        # path to build directory (will be created)
 python=${6:-"/home/m/m300950/SDM-1D-KiD/.venv/bin/python"} # path to sdm1dkid python interpreter
+path2bindings=${7:-"${path2build}"}                        # path to build directory of Cleo's python bindings
 ### ---------------------------------------------------- ###
 
 ### --------- extra run parameters for Cleo ---------- ###
@@ -63,7 +64,7 @@ fi
 
 ### --- set relevant compiler, packages and paths ------ ###
 source "${path2sdm1dkid}/scripts/bash/helpers/${machine}.sh"
-load_runtime_packages "${path2sdm1dkid}" "${path2build}"
+load_runtime_packages "${path2sdm1dkid}" "${path2bindings}"
 ### ---------------------------------------------------- ###
 
 ### ----------------- print build bindings ------------- ###
@@ -78,6 +79,7 @@ echo "build directory=${path2build}"
 if [[ "${model}" == "cleo" ]]; then
   echo "Cleo ensemble name=${cleo_ensemble_name}"
   echo "Cleo ensemble size=${cleo_ensemble_size}"
+  echo "Cleo bindings build directory=${path2bindings}"
 fi
 
 if [[ "${model}" == "bulk" ]]; then
@@ -96,6 +98,7 @@ echo "### ------------------------------------------- ###"
 if [[ "${model}" == "cleo" ]]; then
   cmd="${python} ${path2sdm1dkid}/scripts/run_cleo.py \
     ${path2build} \
+    --path2bindings ${path2bindings} \
     ${cleo_ensemble_name} \
     ${cleo_ensemble_size} \
     ${run_flags}"
