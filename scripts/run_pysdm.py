@@ -55,6 +55,12 @@ def parse_arguments():
         action="store_true",  # default is False
         help="Plot post-processed results",
     )
+    parser.add_argument(
+        "--max_parallel",
+        type=int,
+        default=1,
+        help="Maximum number of ensemble members to run at the same time (default is 1, i.e. one after another)",
+    )
 
     return parser.parse_args()
 
@@ -204,20 +210,74 @@ def inputfiles(tmppath, binpath, ensemble_name, ensemble_size):
         )
 
 
-def run_model(tmppath):
+def run_model(tmppath, max_parallel=1):
+    """Run each member of the ensemble (one per YAML config file in tmppath).
+
+    By default (max_parallel=1) members run one after another in this python process.
+    For max_parallel > 1 see ``run_model_parallel``.
+    """
     import glob
     import os
-
-    from sdm_1d_kid.pysdm import run
 
     config_files = sorted(glob.glob(os.path.join(tmppath, "*.yaml")))
     if not config_files:
         raise ValueError(
             f"Cannot run PySDM: no configuration files found in search for {tmppath}/*.yaml"
         )
+
+    if max_parallel > 1:
+        run_model_parallel(config_files, max_parallel)
     else:
+        from sdm_1d_kid.pysdm import run
+
         for config_filename in config_files:
             run.main(config_filename)
+
+
+def run_model_parallel(config_files, max_parallel):
+    """Run the members of the ensemble (one per YAML config file) as their own OS
+    processes, with up to 'max_parallel' members running at the same time (limited to
+    the number of available CPUs).
+
+    PySDM's (Numba) CPU backend runs serially by default (``"parallel": False`` in its
+    JIT flags), so each member is run with one thread (NUMBA_NUM_THREADS and
+    OMP_NUM_THREADS = 1, overriding any exported beforehand) so that members running at
+    the same time don't over-subscribe the CPUs. The output of each member is written
+    to a log file next to its config file.
+    """
+    import os
+    import subprocess
+    import sys
+    from concurrent.futures import ThreadPoolExecutor
+    from pathlib import Path
+
+    ncpus = os.process_cpu_count() or 1  # CPUs this process may use (e.g. from Slurm)
+    nparallel = max(min(max_parallel, len(config_files), ncpus), 1)
+    logger.info(
+        f"running {len(config_files)} PySDM ensemble member(s), {nparallel} at a time"
+    )
+
+    env = os.environ.copy()
+    env["NUMBA_NUM_THREADS"] = "1"
+    env["OMP_NUM_THREADS"] = "1"
+
+    def run_member(config_filename):
+        logfile = Path(config_filename).with_suffix(".log")
+        with open(logfile, "w") as log:
+            ### equivalent to ``run.main(config_filename)`` but in its own process
+            subprocess.run(
+                [sys.executable, "-m", "sdm_1d_kid.pysdm.run", str(config_filename)],
+                env=env,
+                stdout=log,
+                stderr=subprocess.STDOUT,
+                check=True,
+            )
+        logger.info(f"completed PySDM run {config_filename} (log: {logfile})")
+
+    with ThreadPoolExecutor(max_workers=nparallel) as pool:
+        futures = [pool.submit(run_member, cnfg) for cnfg in config_files]
+        for future in futures:
+            future.result()  # re-raises the error of any member that failed
 
 
 def postprocess(tmppath, binpath, ensemble_name, ensemble_size, postprocpath):
@@ -305,7 +365,7 @@ def main():
 
     if do_run:
         logger.info("running PySDM 1-D KiD model")
-        run_model(tmppath)
+        run_model(tmppath, max_parallel=args.max_parallel)
         logger.info("running PySDM 1-D KiD model -> completed")
 
     if do_postproc:

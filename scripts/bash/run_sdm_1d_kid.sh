@@ -47,6 +47,7 @@ bulk_ensemble_size=1
 ### ------- extra run parameters for pysdm scheme ------- ###
 pysdm_ensemble_name="testing"
 pysdm_ensemble_size=2
+pysdm_max_parallel=1 # max. no. of ensemble members to run at the same time (1 = one after another)
 ### ---------------------------------------------------- ###
 
 ### ---------------------------------------------------- ###
@@ -95,6 +96,7 @@ fi
 if [[ "${model}" == "pysdm" ]]; then
   echo "PySDM ensemble name=${pysdm_ensemble_name}"
   echo "PySDM ensemble size=${pysdm_ensemble_size}"
+  echo "PySDM max. ensemble members at the same time=${pysdm_max_parallel}"
 fi
 echo "### ------------------------------------------- ###"
 ### ---------------------------------------------------- ###
@@ -130,6 +132,7 @@ fi
 if [[ "${model}" == "pysdm" ]]; then
   cmd="${python} ${path2sdm1dkid}/scripts/run_pysdm.py \
     ${path2build} \
+    --max_parallel ${pysdm_max_parallel} \
     ${pysdm_ensemble_name} \
     ${pysdm_ensemble_size} \
     ${run_flags}"
