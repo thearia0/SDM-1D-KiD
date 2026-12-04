@@ -2,6 +2,31 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## [v0.6.0](https://github.com/yoctoyotta1024/SDM-1D-KiD/compare/3fe9a13f410df0e1886705637ec585e52333c9bd..v0.6.0) - 2026-12-04
+#### Continuous Integration
+- add plotting to ci - ([443f229](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/443f229c1c7150740db65dcb6e5edb5107e5317c)) - clara.bayley
+#### Documentation
+- on how to plot bulk, cleo and pysdm ensemble - ([53429b2](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/53429b203b17102ed0f8d0d6546288fd18a28874)) - clara.bayley
+#### Features
+- add qliq to bulk scheme dataset - ([03eb29f](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/03eb29fbd0e2fea37922712866c307c80abeff06)) - clara.bayley
+- add plotting to bulk scheme - ([e988669](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/e988669dc5959373343c6abd73b2775b330bbb19)) - clara.bayley
+- add a plot for the moisture evolution - ([bec2a20](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/bec2a20981f3c288af84352102dac6d74adcc668)) - clara.bayley
+- add wvel output from pysdm - ([617f777](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/617f7775cfe8d6875ac8e8220078cb4668115b74)) - clara.bayley
+- plotting scripts for Cleo post-processed dataset - ([7f32b4a](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/7f32b4a7a81c286d2ec335cfe3dfa1e781cd9372)) - clara.bayley
+#### Miscellaneous Chores
+- increase slurm time and log to a single file - ([366a114](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/366a1145629790d6720d53dfc3572b266680be37)) - clara.bayley
+- shorten flag names - ([54df86c](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/54df86c953f67cdb6be34c949c877afb4df531f5)) - clara.bayley
+- add ipykernel as dependency - ([3fe9a13](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/3fe9a13f410df0e1886705637ec585e52333c9bd)) - clara.bayley
+#### Refactoring
+- make ensemble plotting script compatible with bulk scheme - ([0fdc3b6](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/0fdc3b697937f8b43dcf967cef2d2dc803a6c719)) - clara.bayley
+- use seaborn style - ([349cf05](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/349cf05ed15b87be56e5e6029335f60ad11499ce)) - clara.bayley
+- use plotting script for pysdm ensemble too - ([1681dba](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/1681dba1d544f10ebd488bc5d6edea861973e1a8)) - clara.bayley
+- generalise cleo plotting script to apply to pysdm and bulk scheme too - ([854316c](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/854316c900d4e00212d7b023e711ad46dfa7507e)) - clara.bayley
+- add some log statements in PySDM KiD runs - ([978c309](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/978c30930140f5364d022d8c2a3d4ddecf39963a)) - clara.bayley
+- remove word 'quicklook', be clearer about what is a quickplot - ([d7d3421](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/d7d3421da34d5e6ab449d3702d1c8464d2b7a39d)) - clara.bayley
+
+- - -
+
 ## [v0.5.0](https://github.com/yoctoyotta1024/SDM-1D-KiD/compare/04ca454beab7f509cdba4f98580ef1f7d49c4c4e..v0.5.0) - 2026-12-03
 #### Continuous Integration
 - remove redundant python version - ([032d7ac](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/032d7ac6f52cb1354e0b588fa60682f8cb50cee5)) - clara.bayley
