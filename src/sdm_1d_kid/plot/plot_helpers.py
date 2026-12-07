@@ -23,6 +23,17 @@ logger = logging.getLogger(__name__)
 
 
 # %% ------------------------- FUNCTION DEFINITIONS -------------------------- #
+def set_seaborn_plot_style():
+    """Seaborn style used for all figures (white background, ticks, no top/right spines)."""
+    import seaborn as sns
+
+    sns.set_theme(
+        style="ticks",
+        context="notebook",
+        rc={"axes.spines.top": False, "axes.spines.right": False},
+    )
+
+
 def save_or_show_figure(fig, savefigpath, filename):
     import matplotlib.pyplot as plt
 
