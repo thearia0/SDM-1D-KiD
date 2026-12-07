@@ -2,6 +2,22 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## [v0.7.0](https://github.com/yoctoyotta1024/SDM-1D-KiD/compare/90a82a2247c2b0411c0bdeb9f2232900e87d330d..v0.7.0) - 2026-12-07
+#### Continuous Integration
+- add cleo pysdm comparison plots to workflow - ([5a3e17a](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/5a3e17ae04b09965b361642da641d218d0cf2a7e)) - clara.bayley
+#### Documentation
+- copy figures from CI merge into main into docs when publishing - ([3f9dc07](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/3f9dc079f7d7dfa47564a03ce186dbe3e25123aa)) - clara.bayley
+#### Features
+- add more plots to comparison include Hill et al. 2023 Figure 3/4 - ([dcc7543](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/dcc754323241e0c53222fd1a63e5039fe62a5ee7)) - clara.bayley
+- scripts for plotting comparison of Cleo and PySDM - ([2f245f0](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/2f245f0f164451b9a5e45f3c2f20e3f34cc9fbf6)) - clara.bayley
+#### Miscellaneous Chores
+- use plot_helpers to set seaborn theme - ([279d982](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/279d9825ae6f6e18c02c7d47fe6f95917566a72f)) - clara.bayley
+#### Refactoring
+- move common plotting src functions into plot_helpers file - ([92ee066](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/92ee066b850fdf44b1fc836eeb11ece5bbd2c215)) - clara.bayley
+- write pysdm config metadata as individual keys not single block - ([90a82a2](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/90a82a2247c2b0411c0bdeb9f2232900e87d330d)) - clara.bayley
+
+- - -
+
 ## [v0.6.1](https://github.com/yoctoyotta1024/SDM-1D-KiD/compare/68331886fa788c5af1c22d4ae6bece730f5f8a9b..v0.6.1) - 2026-12-07
 #### Bug Fixes
 - ensure each pysdm process gets one CPU - ([4a1345d](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/4a1345d22faf43070742cf6dcc5cdb4ae5d5dd07)) - clara.bayley
