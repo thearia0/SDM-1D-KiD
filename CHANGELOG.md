@@ -2,6 +2,25 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## [v0.6.1](https://github.com/yoctoyotta1024/SDM-1D-KiD/compare/68331886fa788c5af1c22d4ae6bece730f5f8a9b..v0.6.1) - 2026-12-07
+#### Bug Fixes
+- ensure each pysdm process gets one CPU - ([4a1345d](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/4a1345d22faf43070742cf6dcc5cdb4ae5d5dd07)) - clara.bayley
+#### Miscellaneous Chores
+- write logs in chunks not with pythonbuffer=1 - ([e0432ea](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/e0432eaf16d8d7c6a72ac39dcf4ee34205e57fce)) - clara.bayley
+- set default parallel settings suitable for Levante - ([b60ace5](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/b60ace55e6fb768769ae86b1e954da0d804ff656)) - clara.bayley
+- use whole node's memory in SLURM default settings - ([5395ffc](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/5395ffc8d53fb7407bec9e572654fdca14773a73)) - clara.bayley
+#### Performance Improvements
+- run folders use jobid - ([be3f9f2](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/be3f9f2905edcc85fe9a18a6312dcbd5914ec26a)) - clara.bayley
+#### Refactoring
+- move shared functionality into common for scripts - ([2f32972](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/2f32972006f52311b184105fe745050d3e98e7be)) - clara.bayley
+- make logfile optional argument - ([e67b461](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/e67b4619653cfa9c79a6075995e5ef9d6777e663)) - clara.bayley
+- option to run pysdm ensemble members in parallel - ([18b747d](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/18b747d3e2fece7ab7b864cf06fa868bf82a89a1)) - clara.bayley
+- option to run cleo ensemble members in parallel - ([594e2bb](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/594e2bb7bd9dd97ceab0b1ce69eabca7d20ae7e0)) - clara.bayley
+- add status of precip flag printing - ([2ead731](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/2ead73155613062831f982b0b49e049295001c59)) - clara.bayley
+- allow optional path to set python bindings build different to KiD 'build' - ([6833188](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/68331886fa788c5af1c22d4ae6bece730f5f8a9b)) - clara.bayley
+
+- - -
+
 ## [v0.6.0](https://github.com/yoctoyotta1024/SDM-1D-KiD/compare/3fe9a13f410df0e1886705637ec585e52333c9bd..v0.6.0) - 2026-12-04
 #### Continuous Integration
 - add plotting to ci - ([443f229](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/443f229c1c7150740db65dcb6e5edb5107e5317c)) - clara.bayley
