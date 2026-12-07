@@ -300,7 +300,6 @@ def run_model(path2bindings, tmppath, max_parallel=1, nthreads=None, logdir=None
         run_model_parallel(config_files, max_parallel, nthreads, logdir=logdir)
     else:
         env = os.environ.copy()
-        env["PYTHONUNBUFFERED"] = "1"
         if nthreads is not None:
             env["OMP_NUM_THREADS"] = str(nthreads)
         for config_filename in config_files:

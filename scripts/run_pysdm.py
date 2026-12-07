@@ -278,7 +278,6 @@ def run_model_parallel(config_files, max_parallel, logdir=None):
             env["OMP_NUM_THREADS"] = "1"
             env["OMP_PROC_BIND"] = "true"  # bind the member's (one) thread...
             env["OMP_PLACES"] = f"{{{cpu}}}"  # ...to its own CPU
-            env["PYTHONUNBUFFERED"] = "1"  # write output to logs immediately
             logfile = Path(config_filename).with_suffix(".log")
             if logdir is not None:
                 logfile = Path(logdir) / logfile.name
