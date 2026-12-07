@@ -713,12 +713,26 @@ def add_var_metadata(ds, cloud_water_radius_range, rain_water_radius_range):
 
 
 def add_config_metadata(ds, config_filename):
-    """Copy the contents of the PySDM .yaml config file into the dataset's global attributes."""
-    from pathlib import Path
+    """Copy the contents of the PySDM .yaml config file into the dataset's global
+    attributes, one attribute per (nested) key, e.g. "config.run_ensemble.run_name"."""
+    import yaml
+
+    with open(config_filename) as config_file:
+        config = yaml.safe_load(config_file)
+
+    def flatten(d, prefix):
+        attrs = {}
+        for key, value in d.items():
+            name = f"{prefix}.{key}"
+            if isinstance(value, dict):
+                attrs.update(flatten(value, name))
+            else:
+                attrs[name] = value
+        return attrs
 
     return ds.assign_attrs(
-        pysdm_config=Path(config_filename).read_text(),
-        pysdm_config_filename=str(config_filename),
+        **flatten(config, "config"),
+        config_filename=str(config_filename),
     )
 
 

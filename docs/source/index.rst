@@ -24,6 +24,7 @@ Contents
    usage/getstart
    usage/requirements
    runkid/runkid
+   ci_results/ci_results
 
    GitHub Repo <https://github.com/yoctoyotta1024/SDM-1D-KiD.git>
    usage/ourdocs

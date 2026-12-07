@@ -1,6 +1,14 @@
 name: documentation
 
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  workflow_call:  # from test_comparison.yaml to publish docs with CI results on main
+    inputs:
+      with_ci_results:
+        description: "Add plots from the Cleo and PySDM CI runs to the CI Results page"
+        type: boolean
+        default: false
 
 jobs:
   build:
@@ -38,6 +46,35 @@ jobs:
           mkdir -p build/doxygen &&
           doxygen doxygen/doxygen.dox
 
+      - name: Download Comparison Plots
+        if: inputs.with_ci_results
+        uses: actions/download-artifact@v8
+        with:
+          name: comparison-plots
+          path: docs/source/ci_results/figures/comparison/
+
+      - name: Download Cleo 1-D KiD Post-processed Data and Plots
+        if: inputs.with_ci_results
+        uses: actions/download-artifact@v8
+        with:
+          name: cleo-postproc
+          path: ${{ runner.temp }}/cleo-postproc/
+
+      - name: Download PySDM 1-D KiD Post-processed Data and Plots
+        if: inputs.with_ci_results
+        uses: actions/download-artifact@v8
+        with:
+          name: pysdm-postproc
+          path: ${{ runner.temp }}/pysdm-postproc/
+
+      - name: Write CI Results Page
+        if: inputs.with_ci_results
+        run: |
+          ./scripts/bash/write_ci_results_page.sh \
+            docs/source/ci_results \
+            ${{ runner.temp }}/cleo-postproc/results \
+            ${{ runner.temp }}/pysdm-postproc/results
+
       - name: Build docs
         run: |
           cd docs && uv run make html
@@ -50,8 +87,9 @@ jobs:
 
   publish:
     needs: build
-    # Only publish documentation when merging into `origin/main`.`
-    if: "github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'yoctoyotta1024/SDM-1D-KiD'"
+    # Only publish documentation (with CI results) when merging into `origin/main`, i.e. when
+    # called by test_comparison.yaml after the Cleo and PySDM CI runs on main.
+    if: "inputs.with_ci_results && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'yoctoyotta1024/SDM-1D-KiD'"
     permissions:
       contents: write
     runs-on: ubuntu-latest
@@ -66,3 +104,4 @@ jobs:
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: docs/build/html
+          force_orphan: true

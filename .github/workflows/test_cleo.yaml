@@ -1,6 +1,7 @@
 name: build and run Cleo 1-D KiD
 
-on: pull_request
+on:
+  workflow_call:  # called by test_comparison.yaml (on pull_request)
 
 jobs:
   setup:
@@ -143,3 +144,11 @@ jobs:
         run: |
           path2build="/home/runner/work/SDM-1D-KiD/SDM-1D-KiD/build"
           uv run python ./scripts/run_cleo.py ${path2build} "ci_test_cleo" 2 --do_plot
+
+      - name: Upload Cleo 1-D KiD Post-processed Data and Plots
+        uses: actions/upload-artifact@v7
+        with:
+          name: cleo-postproc
+          path: /home/runner/work/SDM-1D-KiD/SDM-1D-KiD/build/cleo/ci_test_cleo/postproc/
+          include-hidden-files: true  # Zarr (v2) metadata files, e.g. .zattrs, .zarray
+          if-no-files-found: error

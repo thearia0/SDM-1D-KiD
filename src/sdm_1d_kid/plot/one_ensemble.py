@@ -60,12 +60,6 @@ def open_ensemble_dataset(ensemble_dataset):
     return ds
 
 
-def label(da, units=None):
-    """Axis label from the "long_name" and "units" attributes of a DataArray."""
-    units = da.attrs.get("units", "") if units is None else units
-    return f"{da.attrs.get('long_name', da.name)} / {units}"
-
-
 def select_heights(ds):
     """Indexes of the gridboxes at the surface, middle and top of the domain.
 
@@ -102,46 +96,12 @@ def plot_ensemble_profile(ax, da, height, **kwargs):
     )
 
 
-def plot_ensemble_line(ax, x, da, dim, step=None, **kwargs):
-    """Plot ensemble mean of 'da' (dims: ensemble, dim) against x, with shading for
-    the minimum to maximum across ensemble members."""
-    da = da.transpose("ensemble", dim)
-    mean = da.mean("ensemble")
-    if step is not None:
-        (line,) = ax.step(x, mean, where=step, **kwargs)
-    else:
-        (line,) = ax.plot(x, mean, **kwargs)
-    ax.fill_between(
-        x,
-        da.min("ensemble"),
-        da.max("ensemble"),
-        step=step,
-        color=line.get_color(),
-        alpha=0.3,
-        linewidth=0,
-    )
-
-
-def mark_unavailable(ax, what):
-    """Mark axes 'ax' as empty because 'what' is not in the dataset (e.g. the bulk scheme
-    has no superdroplet diagnostics)."""
-    ax.text(
-        0.5,
-        0.5,
-        f"no {what}\nin dataset",
-        ha="center",
-        va="center",
-        transform=ax.transAxes,
-        color="grey",
-    )
-    ax.set_xticks([])
-    ax.set_yticks([])
-
-
 def plot_initial_distributions(ds, ax_num, ax_mass, heights, lines4heights):
     """Plot number and mass concentration distributions of real droplets, dN/dlnr and
     dM/dlnr, at the initial time at the surface, middle and top of the domain on axes
     'ax_num' and 'ax_mass' respectively."""
+    from sdm_1d_kid.plot.plot_helpers import plot_ensemble_line
+
     ds0 = ds.isel(time=0)
     ds0_sds = ds.isel(time_sds=0)
     assert float(ds0.time) == float(ds0_sds.time_sds), (
@@ -190,6 +150,12 @@ def plot_initial_distributions(ds, ax_num, ax_mass, heights, lines4heights):
 def plot_initial_conditions(ds, model_name):
     import matplotlib.pyplot as plt
 
+    from sdm_1d_kid.plot.plot_helpers import (
+        get_label,
+        mark_unavailable,
+        plot_ensemble_line,
+    )
+
     ds0 = ds.isel(time=0)
     height = ds.height / 1000  # [km]
     heights = select_heights(ds)
@@ -221,12 +187,12 @@ def plot_initial_conditions(ds, model_name):
     ### b) water vapour mass mixing ratio profile
     ax = axs[1]
     plot_ensemble_profile(ax, ds0.qvap, height, color=color_change)
-    ax.set_xlabel(label(ds.qvap))
+    ax.set_xlabel(get_label(ds.qvap))
 
     ### c) temperature profile
     ax = axs[2]
     plot_ensemble_profile(ax, ds0.temp, height, color=color_const)
-    ax.set_xlabel(label(ds.temp))
+    ax.set_xlabel(get_label(ds.temp))
 
     ### d) moist and dry air density profiles
     ax = axs[3]
@@ -260,8 +226,8 @@ def plot_initial_conditions(ds, model_name):
                 linestyle=ls,
             )
         ax.set_xlim([0, 1000])
-        ax.set_xlabel(label(ds.time))
-        ax.set_ylabel(label(ds.wvel))
+        ax.set_xlabel(get_label(ds.time))
+        ax.set_ylabel(get_label(ds.wvel))
         ax.legend()
     else:
         mark_unavailable(ax, "vertical wind velocity")
@@ -284,37 +250,16 @@ def plot_initial_conditions(ds, model_name):
     return fig
 
 
-def save_or_show_figure(fig, savefigpath, filename):
-    import matplotlib.pyplot as plt
-
-    if savefigpath is not None:
-        filename = savefigpath / filename
-        fig.savefig(filename, dpi=300, bbox_inches="tight")
-        logger.info(f"figure saved as: {filename}")
-    else:
-        plt.show()
-    plt.close(fig)
-
-
-def plot_ensemble_colourmap(ax, da, cbar_label, cbar_kwargs=None, **kwargs):
-    """Colourmap of 'da' (dims: height, time) with time on the x-axis and height
-    on the y-axis, and its colourbar just to the right of the axes (so that
-    the axes keep the same width as axes without a colourbar)."""
-    cax = ax.inset_axes([1.02, 0.0, 0.03, 1.0])
-    da.plot.pcolormesh(
-        ax=ax,
-        x="time",
-        y="height",
-        cbar_ax=cax,
-        cbar_kwargs={"label": cbar_label, **(cbar_kwargs or {})},
-        **kwargs,
-    )
-    ax.set_title("")
-
-
 def plot_moisture_evolution(ds, model_name):
     import matplotlib.pyplot as plt
     from matplotlib.colors import TwoSlopeNorm
+
+    from sdm_1d_kid.plot.plot_helpers import (
+        get_label,
+        mark_unavailable,
+        plot_ensemble_colourmap,
+        plot_ensemble_line,
+    )
 
     ds = ds.assign_coords(height=ds.height / 1000)  # [km]
 
@@ -391,7 +336,7 @@ def plot_moisture_evolution(ds, model_name):
         mark_unavailable(ax, "surface precipitation")
 
     for ax in axs[3]:
-        ax.set_xlabel(label(ds.time))
+        ax.set_xlabel(get_label(ds.time))
     for ax, letter in zip(axs.flatten(), "abcdefgh"):
         ax.set_title(f"{letter})", loc="left", fontweight="bold")
 
@@ -404,13 +349,9 @@ def plot_moisture_evolution(ds, model_name):
 def main(ensemble_dataset, model_name="", savefigpath=None):
     from pathlib import Path
 
-    import seaborn as sns
+    from sdm_1d_kid.plot.plot_helpers import save_or_show_figure, set_seaborn_plot_style
 
-    sns.set_theme(
-        style="ticks",
-        context="notebook",
-        rc={"axes.spines.top": False, "axes.spines.right": False},
-    )
+    set_seaborn_plot_style()
 
     ensemble_dataset = Path(ensemble_dataset)
     savefigpath = Path(savefigpath) if savefigpath is not None else None
