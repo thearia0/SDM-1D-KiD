@@ -159,12 +159,28 @@ def main():
     savefigpath = args.savefigpath.resolve() if args.savefigpath is not None else None
     set_seaborn_plot_style()
 
-    fig = comparison.plot_thermodynamics(
+    fig = comparison.plot_dry_thermodynamics(
         cleo_ds=cleo_ds,
         pysdm_ds=pysdm_ds,
         figtitlelabel=figlabel,
     )
-    filename = add_figlabel_to_filename("comparison_thermodynamics", figlabel)
+    filename = add_figlabel_to_filename("comparison_dry_thermodynamics", figlabel)
+    save_or_show_figure(fig, savefigpath, filename)
+
+    fig = comparison.plot_moist_thermodynamics(
+        cleo_ds=cleo_ds,
+        pysdm_ds=pysdm_ds,
+        figtitlelabel=figlabel,
+    )
+    filename = add_figlabel_to_filename("comparison_moist_thermodynamics", figlabel)
+    save_or_show_figure(fig, savefigpath, filename)
+
+    fig = comparison.plot_hill_precip(
+        cleo_ds=cleo_ds,
+        pysdm_ds=pysdm_ds,
+        figtitlelabel=figlabel,
+    )
+    filename = add_figlabel_to_filename("comparison_hill_precip", figlabel)
     save_or_show_figure(fig, savefigpath, filename)
 
 
