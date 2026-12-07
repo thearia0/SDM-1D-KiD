@@ -25,6 +25,13 @@ an ensemble called "your_ensemble" consisting of 3 runs you would do:
   $ uv run python ./scripts/run_pysdm.py /path/to/your/build "your_ensemble" 3 \
       --do_inputfiles --do_run --do_postproc --do_plot
 
+By default, the ensemble members are run one after another. You can instead run up to
+``--max_parallel N`` members at the same time, each as its own process. PySDM's CPU
+backend runs each member with one thread, so ``run_pysdm.py`` sets ``NUMBA_NUM_THREADS``
+and ``OMP_NUM_THREADS`` to 1 for each member (overriding any you exported), and the output
+of each member is written to a ``.log`` file next to its config file, or
+in the directory given by ``--logdir /path/to/logs``.
+
 To make things potentially easier, you can also choose to call this script through
 the bash script ``run_sdm_1d_kid.sh``:
 

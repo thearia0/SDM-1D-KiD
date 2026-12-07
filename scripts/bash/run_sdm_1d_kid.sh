@@ -3,7 +3,8 @@
 #SBATCH --partition=compute
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1
-#SBATCH --mem=10G
+#SBATCH --hint=nomultithread
+#SBATCH --mem=0
 #SBATCH --time=02:30:00
 #SBATCH --mail-user=clara.bayley@mpimet.mpg.de
 #SBATCH --mail-type=FAIL
@@ -14,6 +15,8 @@
 ### script to launch python scripts for ensembles of runs of various 1-D KiD setups,
 ### either for Levante HPC or a generic "vanilla" computer.
 ### It assumes you have already compiled Cleo's python bindings (compile_cleo_python_bindings.sh)
+
+jobid=${SLURM_JOB_ID:-"$(date +%Y%m%d_%H%M%S)"} # Job ID for naming logs folders
 
 ### ------------------ input parameters ---------------- ###
 ### ------- You may want to edit these lines to -------- ###
@@ -33,7 +36,10 @@ path2bindings=${7:-"${path2build}"}                        # path to build direc
 
 ### --------- extra run parameters for Cleo ---------- ###
 cleo_ensemble_name="testing"
-cleo_ensemble_size=2
+cleo_ensemble_size=10
+cleo_max_parallel=8 # max. no. of ensemble members to run at the same time (1 = one after another)
+cleo_nthreads=16    # OpenMP threads per member ("" = default, see run_cleo.py)
+cleo_logdir="./build/log/${jobid}_runs/cleo"      # directory for logs of members run in parallel ("" = default, see run_cleo.py)
 ### ---------------------------------------------------- ###
 
 ### ------- extra run parameters for bulk scheme ------- ###
@@ -43,7 +49,9 @@ bulk_ensemble_size=1
 
 ### ------- extra run parameters for pysdm scheme ------- ###
 pysdm_ensemble_name="testing"
-pysdm_ensemble_size=2
+pysdm_ensemble_size=10
+pysdm_max_parallel=10 # max. no. of ensemble members to run at the same time (1 = one after another)
+pysdm_logdir="./build/log/${jobid}_runs/pysdm"      # directory for logs of members run in parallel ("" = default, see run_pysdm.py)
 ### ---------------------------------------------------- ###
 
 ### ---------------------------------------------------- ###
@@ -80,6 +88,9 @@ if [[ "${model}" == "cleo" ]]; then
   echo "Cleo ensemble name=${cleo_ensemble_name}"
   echo "Cleo ensemble size=${cleo_ensemble_size}"
   echo "Cleo bindings build directory=${path2bindings}"
+  echo "Cleo max. ensemble members at the same time=${cleo_max_parallel}"
+  echo "Cleo OpenMP threads per member=${cleo_nthreads:-"(default)"}"
+  echo "Cleo log directory for members run in parallel=${cleo_logdir:-"(default)"}"
 fi
 
 if [[ "${model}" == "bulk" ]]; then
@@ -90,6 +101,8 @@ fi
 if [[ "${model}" == "pysdm" ]]; then
   echo "PySDM ensemble name=${pysdm_ensemble_name}"
   echo "PySDM ensemble size=${pysdm_ensemble_size}"
+  echo "PySDM max. ensemble members at the same time=${pysdm_max_parallel}"
+  echo "PySDM log directory for members run in parallel=${pysdm_logdir:-"(default)"}"
 fi
 echo "### ------------------------------------------- ###"
 ### ---------------------------------------------------- ###
@@ -99,6 +112,9 @@ if [[ "${model}" == "cleo" ]]; then
   cmd="${python} ${path2sdm1dkid}/scripts/run_cleo.py \
     ${path2build} \
     --path2bindings ${path2bindings} \
+    --max_parallel ${cleo_max_parallel} \
+    ${cleo_nthreads:+--nthreads ${cleo_nthreads}} \
+    ${cleo_logdir:+--logdir ${cleo_logdir}} \
     ${cleo_ensemble_name} \
     ${cleo_ensemble_size} \
     ${run_flags}"
@@ -123,6 +139,8 @@ fi
 if [[ "${model}" == "pysdm" ]]; then
   cmd="${python} ${path2sdm1dkid}/scripts/run_pysdm.py \
     ${path2build} \
+    --max_parallel ${pysdm_max_parallel} \
+    ${pysdm_logdir:+--logdir ${pysdm_logdir}} \
     ${pysdm_ensemble_name} \
     ${pysdm_ensemble_size} \
     ${run_flags}"

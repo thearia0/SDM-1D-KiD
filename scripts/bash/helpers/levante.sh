@@ -31,4 +31,8 @@ load_runtime_packages() {
   path2cleo_python_bindings="${path2bindings}/_deps/cleo-build/cleo_python_bindings"
   echo "export PYTHONPATH=${site_packages}:${path2cleo_python_bindings}:${path2sdm1dkid}:${PYTHONPATH}"
   export PYTHONPATH=${site_packages}:${path2cleo_python_bindings}:${path2sdm1dkid}:${PYTHONPATH}
+
+  export OMP_NUM_THREADS=32  # (may be overridden if ensemble runs are run in parallel)
+  export OMP_PROC_BIND=spread  # (may be overridden if ensemble runs are run in parallel)
+  export OMP_PLACES=threads  # (may be overridden if ensemble runs are run in parallel)
 }
