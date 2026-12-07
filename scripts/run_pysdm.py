@@ -253,35 +253,52 @@ def run_model_parallel(config_files, max_parallel, logdir=None):
     file).
     """
     import os
+    import queue
     import subprocess
     import sys
     from concurrent.futures import ThreadPoolExecutor
     from pathlib import Path
 
-    ncpus = os.process_cpu_count() or 1  # CPUs this process may use (e.g. from Slurm)
-    nparallel = max(min(max_parallel, len(config_files), ncpus), 1)
+    from run_helpers.common import available_cpus
+
+    cpus = available_cpus()
+    nparallel = max(min(max_parallel, len(config_files), len(cpus)), 1)
+    free_cpus = queue.Queue()  # one CPU for each member running at the same time
+    for cpu in cpus[:nparallel]:
+        free_cpus.put(cpu)
     logger.info(
         f"running {len(config_files)} PySDM ensemble member(s), {nparallel} at a time"
     )
 
-    env = os.environ.copy()
-    env["NUMBA_NUM_THREADS"] = "1"
-    env["OMP_NUM_THREADS"] = "1"
-
     def run_member(config_filename):
-        logfile = Path(config_filename).with_suffix(".log")
-        if logdir is not None:
-            logfile = Path(logdir) / logfile.name
-        logger.info(f"running PySDM run {config_filename} (log: {logfile})")
-        with open(logfile, "w") as log:
-            ### equivalent to ``run.main(config_filename)`` but in its own process
-            subprocess.run(
-                [sys.executable, "-m", "sdm_1d_kid.pysdm.run", str(config_filename)],
-                env=env,
-                stdout=log,
-                stderr=subprocess.STDOUT,
-                check=True,
-            )
+        cpu = free_cpus.get()
+        try:
+            env = os.environ.copy()
+            env["NUMBA_NUM_THREADS"] = "1"
+            env["OMP_NUM_THREADS"] = "1"
+            env["OMP_PROC_BIND"] = "true"  # bind the member's (one) thread...
+            env["OMP_PLACES"] = f"{{{cpu}}}"  # ...to its own CPU
+            env["PYTHONUNBUFFERED"] = "1"  # write output to logs immediately
+            logfile = Path(config_filename).with_suffix(".log")
+            if logdir is not None:
+                logfile = Path(logdir) / logfile.name
+            logger.info(f"running PySDM run {config_filename} (log: {logfile})")
+            with open(logfile, "w") as log:
+                ### equivalent to ``run.main(config_filename)`` but in its own process
+                subprocess.run(
+                    [
+                        sys.executable,
+                        "-m",
+                        "sdm_1d_kid.pysdm.run",
+                        str(config_filename),
+                    ],
+                    env=env,
+                    stdout=log,
+                    stderr=subprocess.STDOUT,
+                    check=True,
+                )
+        finally:
+            free_cpus.put(cpu)
 
     if logdir is not None:
         Path(logdir).mkdir(exist_ok=True, parents=True)
