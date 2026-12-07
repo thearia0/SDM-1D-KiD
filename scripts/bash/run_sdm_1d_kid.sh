@@ -16,6 +16,8 @@
 ### either for Levante HPC or a generic "vanilla" computer.
 ### It assumes you have already compiled Cleo's python bindings (compile_cleo_python_bindings.sh)
 
+jobid=${SLURM_JOB_ID:-"$(date +%Y%m%d_%H%M%S)"} # Job ID for naming logs folders
+
 ### ------------------ input parameters ---------------- ###
 ### ------- You may want to edit these lines to -------- ###
 ### --------- specify your build configuration --------- ###
@@ -37,7 +39,7 @@ cleo_ensemble_name="testing"
 cleo_ensemble_size=10
 cleo_max_parallel=8 # max. no. of ensemble members to run at the same time (1 = one after another)
 cleo_nthreads=16    # OpenMP threads per member ("" = default, see run_cleo.py)
-cleo_logdir="./build/log/runs/cleo"      # directory for logs of members run in parallel ("" = default, see run_cleo.py)
+cleo_logdir="./build/log/${jobid}_runs/cleo"      # directory for logs of members run in parallel ("" = default, see run_cleo.py)
 ### ---------------------------------------------------- ###
 
 ### ------- extra run parameters for bulk scheme ------- ###
@@ -49,7 +51,7 @@ bulk_ensemble_size=1
 pysdm_ensemble_name="testing"
 pysdm_ensemble_size=10
 pysdm_max_parallel=10 # max. no. of ensemble members to run at the same time (1 = one after another)
-pysdm_logdir="./build/log/runs/pysdm"      # directory for logs of members run in parallel ("" = default, see run_pysdm.py)
+pysdm_logdir="./build/log/${jobid}_runs/pysdm"      # directory for logs of members run in parallel ("" = default, see run_pysdm.py)
 ### ---------------------------------------------------- ###
 
 ### ---------------------------------------------------- ###
