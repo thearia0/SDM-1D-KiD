@@ -349,15 +349,9 @@ def plot_moisture_evolution(ds, model_name):
 def main(ensemble_dataset, model_name="", savefigpath=None):
     from pathlib import Path
 
-    import seaborn as sns
+    from sdm_1d_kid.plot.plot_helpers import save_or_show_figure, set_seaborn_plot_style
 
-    from sdm_1d_kid.plot.plot_helpers import save_or_show_figure
-
-    sns.set_theme(
-        style="ticks",
-        context="notebook",
-        rc={"axes.spines.top": False, "axes.spines.right": False},
-    )
+    set_seaborn_plot_style()
 
     ensemble_dataset = Path(ensemble_dataset)
     savefigpath = Path(savefigpath) if savefigpath is not None else None
