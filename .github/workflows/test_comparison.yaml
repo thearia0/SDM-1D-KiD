@@ -1,6 +1,9 @@
 name: run and compare Cleo and PySDM 1-D KiD
 
-on: pull_request
+on:
+  pull_request:
+  push:
+    branches: [main]  # i.e. when a PR is merged, to publish CI results in the docs
 
 jobs:
   cleo:
@@ -70,3 +73,13 @@ jobs:
           path: /home/runner/work/SDM-1D-KiD/SDM-1D-KiD/build/comparison/
           if-no-files-found: error
           retention-days: 7
+
+  publish_docs_with_ci_results:
+    needs: compare_cleo_pysdm_1dkid
+    # Only publish documentation when merging into `origin/main`.`
+    if: "github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'yoctoyotta1024/SDM-1D-KiD'"
+    permissions:
+      contents: write
+    uses: ./.github/workflows/docs.yaml
+    with:
+      with_ci_results: true
