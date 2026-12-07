@@ -106,7 +106,7 @@ def inputfiles(tmppath, binpath, ensemble_name, ensemble_size):
     from pathlib import Path
 
     import numpy as np
-    from run_cleo import generate_random_alpha_seeds
+    from run_helpers.common import generate_random_alpha_seeds
 
     from sdm_1d_kid.pysdm import generate_inputfiles
 

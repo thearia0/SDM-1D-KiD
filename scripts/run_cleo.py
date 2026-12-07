@@ -104,26 +104,6 @@ def make_directories(
             figpath.mkdir(exist_ok=True, parents=False)
 
 
-def generate_random_alpha_seeds(ensemble_size):
-    import numpy as np
-
-    base_seed = int(np.random.SeedSequence().entropy)
-    return [
-        int(child.generate_state(1, dtype=np.uint32)[0])
-        for child in np.random.SeedSequence(base_seed).spawn(ensemble_size)
-    ]
-
-
-def available_cpus():
-    """Sorted list of the CPUs this process may run on (e.g. those allocated by Slurm),
-    or of all the CPUs if the OS can't tell (e.g. on macOS)."""
-    import os
-
-    if hasattr(os, "sched_getaffinity"):
-        return sorted(os.sched_getaffinity(0))
-    return list(range(os.cpu_count()))
-
-
 # %% ----------------------- MAIN FUNCTION DEFINITIONS ----------------------- #
 def inputfiles(
     path2bindings, tmppath, sharepath, binpath, figpath, ensemble_name, ensemble_size
@@ -131,6 +111,7 @@ def inputfiles(
     from pathlib import Path
 
     import numpy as np
+    from run_helpers.common import generate_random_alpha_seeds
 
     from sdm_1d_kid.cleo import generate_inputfiles
 
@@ -350,6 +331,8 @@ def run_model_parallel(config_files, max_parallel, nthreads=None, logdir=None):
     import sys
     from concurrent.futures import ThreadPoolExecutor
     from pathlib import Path
+
+    from run_helpers.common import available_cpus
 
     ### split available CPUs between the members that run at the same time
     cpus = available_cpus()
