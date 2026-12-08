@@ -1,0 +1,74 @@
+name: build and cache YAXT and YAC for Cleo
+
+# Builds YAXT and YAC and saves them in the GitHub Actions cache, but only if they are not
+# already cached. Caches saved by runs on main are shared with all pull requests (caches
+# saved by a pull request are only visible to that pull request), and caches not used for
+# 7 days are deleted. Therefore this workflow also runs on main: on every push (via
+# test_comparison.yaml -> test_cleo.yaml) and weekly, so that pull requests normally
+# restore YAXT and YAC rather than install software dependencies (apt-get) and build them.
+
+on:
+  workflow_call:  # called by test_cleo.yaml
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * 1"  # weekly (Monday 03:17 UTC) on main to stop the cache expiring
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Cache YAXT
+        id: cache_yaxt
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/yaxt/
+          key: ${{ runner.os }}-yaxt-cache-v0.12.1
+          restore-keys: |
+            ${{ runner.os }}-yaxt-
+
+      - name: Cache YAC
+        id: cache_yac
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/yac/
+          key: ${{ runner.os }}-yac-cache-v3.20.2
+          restore-keys: |
+            ${{ runner.os }}-yac-
+
+      - name: Install Software Dependencies
+        if: steps.cache_yaxt.outputs.cache-hit != 'true' || steps.cache_yac.outputs.cache-hit != 'true'
+        uses: awalsh128/cache-apt-pkgs-action@latest
+        with:
+          # cmake and curl are already installed on GitHub's ubuntu runners
+          packages: libopenmpi-dev openmpi-bin libnetcdff-dev liblapack-dev libfyaml-dev
+          version: 1.0  # increase to rebuild the cache, e.g. if packages change
+          execute_install_scripts: true  # e.g. so OpenMPI sets up mpicc and mpif90
+
+      - name: Check Software Dependencies
+        if: steps.cache_yaxt.outputs.cache-hit != 'true' || steps.cache_yac.outputs.cache-hit != 'true'
+        run: |
+          which cmake curl mpicc mpif90
+          mpicc --version
+
+      - name: Build YAXT
+        if: steps.cache_yaxt.outputs.cache-hit != 'true'
+        run: |
+          mkdir yaxt-0.12.1 && cd yaxt-0.12.1
+          curl -s -L "https://mpimet.files.academiccloud.de/s/NGgBGjDKkTyJonk/download?path=%2F&files=yaxt-gitlab-release-0.12.1.tar.gz" | tar xvz --strip-components=1
+          ./configure --without-regard-for-quality --without-example-programs \
+            --without-perf-programs --with-pic --prefix=${{ runner.temp }}/yaxt
+          make -j 4
+          make install
+
+      - name: Build YAC
+        if: steps.cache_yac.outputs.cache-hit != 'true'
+        run: |
+          mkdir yac-v3.20.2 && cd yac-v3.20.2
+          curl -s -L "https://mpimet.files.academiccloud.de/s/NGgBGjDKkTyJonk/download?path=%2F&files=yac-v3.20.2.tar.gz" | tar xvz --strip-components=1
+          ./configure CFLAGS="-fPIC" CC=mpicc FC=mpif90 --disable-mpi-checks \
+            --with-yaxt-root=${{ runner.temp }}/yaxt --prefix=${{ runner.temp }}/yac
+          make -j 4
+          make install
