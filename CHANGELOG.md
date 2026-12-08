@@ -2,6 +2,21 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## [v0.7.1](https://github.com/yoctoyotta1024/SDM-1D-KiD/compare/f37925a67bcdf1112b733fc23e49491957705c07..v0.7.1) - 2026-12-08
+#### Bug Fixes
+- skip OpenMPI's deprecated C++ bindings (unused by Cleo) with -DOMPI_SKIP_MPICXX - ([9180af5](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/9180af59b152d464bc4c56dce7092a6d948151f6)) - clara.bayley
+#### Continuous Integration
+- remove unnecessary mamba installations - ([994850e](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/994850e0381a4d38c1dcdd04cd4fdd1a61c6758b)) - clara.bayley
+- build and run Cleo in docker image with software dependencies, YAXT and YAC - ([c252758](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/c2527584c5056d05b75b1847694895e9a17851ad)) - clara.bayley
+- return to apt-get install - ([cc83326](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/cc8332614835d29d479c8fbe43b4edef48819a5a)) - clara.bayley
+- speed up installation step - ([f37925a](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/f37925a67bcdf1112b733fc23e49491957705c07)) - clara.bayley
+#### Documentation
+- add bulk scheme plots to CI results page - ([c443112](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/c443112355ccc197bceef0d97f0ee579c7852f2c)) - clara.bayley
+#### Miscellaneous Chores
+- bump setup-uv version - ([991b451](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/991b4514adae3a6115ea0adb3b47a39aedd8e209)) - clara.bayley
+
+- - -
+
 ## [v0.7.0](https://github.com/yoctoyotta1024/SDM-1D-KiD/compare/90a82a2247c2b0411c0bdeb9f2232900e87d330d..v0.7.0) - 2026-12-07
 #### Continuous Integration
 - add cleo pysdm comparison plots to workflow - ([5a3e17a](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/5a3e17ae04b09965b361642da641d218d0cf2a7e)) - clara.bayley
