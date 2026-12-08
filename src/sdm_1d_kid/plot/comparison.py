@@ -181,6 +181,83 @@ def plot_moist_thermodynamics(cleo_ds, pysdm_ds, figtitlelabel=""):
     return fig
 
 
+def plot_surface_precipitation(cleo_ds, pysdm_ds, figtitlelabel=""):
+    """Time series of surface precipitation for Cleo and PySDM (left) and their
+    difference, Cleo - PySDM (right): (a, b) rate, (c, d) centred rolling mean of the rate
+    and (e, f) accumulated precipitation.
+
+    Left: lines are the ensemble mean and shading the minimum to maximum across ensemble
+    members. Right: difference of the ensemble means, with PySDM linearly interpolated onto
+    Cleo's times in case the output times of the two models don't coincide exactly.
+    """
+    import matplotlib.pyplot as plt
+
+    from sdm_1d_kid.plot.plot_helpers import (
+        get_label,
+        mark_unavailable,
+        plot_ensemble_line,
+    )
+
+    variables = {  # variable name: y label
+        "surfprecip_rate": "surface precip. rate",
+        "surfprecip_rolling": "rolling mean\nsurface precip. rate",
+        "surfprecip_cumulative": "accumulated\nsurface precip.",
+    }
+    models = {"Cleo": (cleo_ds, "C0"), "PySDM": (pysdm_ds, "C1")}
+
+    fig, axs = plt.subplots(
+        nrows=len(variables),
+        ncols=2,
+        figsize=(12, 10),
+        sharex=True,
+        gridspec_kw={"wspace": 0.35},
+    )
+
+    for row, (name, ylabel) in enumerate(variables.items()):
+        ax_models, ax_diff = axs[row]
+        if name not in cleo_ds or name not in pysdm_ds:
+            mark_unavailable(ax_models, name)
+            mark_unavailable(ax_diff, name)
+            continue
+        units = cleo_ds[name].attrs.get("units", "")
+
+        ### --- Cleo and PySDM --- ###
+        for model, (ds, colour) in models.items():
+            plot_ensemble_line(
+                ax_models, ds.time, ds[name], "time", color=colour, label=model
+            )
+        ax_models.set_ylabel(f"{ylabel}\n/ {units}")
+
+        ### --- difference of ensemble means --- ###
+        cleo = cleo_ds[name].mean("ensemble")
+        pysdm = pysdm_ds[name].mean("ensemble").interp(time=cleo_ds.time)
+        ax_diff.plot(cleo_ds.time, cleo - pysdm, color="grey")
+        ax_diff.axhline(0.0, color="grey", linestyle="--", linewidth=0.8)
+        ax_diff.set_ylabel(f"Cleo - PySDM\n/ {units}")
+
+    ### --- same time axis for all plots (axes are shared) --- ###
+    tmax = max(float(cleo_ds.time.max()), float(pysdm_ds.time.max()))
+    axs[0, 0].set_xlim([0.0, tmax])
+    for ax in axs[-1]:
+        ax.set_xlabel(get_label(cleo_ds.time))
+    axs[0, 0].legend(loc="upper left")
+    for ax, letter in zip(axs.flatten(), "abcdef"):
+        ax.set_title(f"{letter})", loc="left", fontweight="bold")
+
+    axs[0, 0].set_ylim([0.0, 10.0])
+    axs[0, 1].set_ylim([-5.0, 5.0])
+
+    axs[1, 0].set_ylim([0.0, 4.0])
+    axs[1, 1].set_ylim([-4.0, 4.0])
+
+    axs[2, 0].set_ylim([0.0, 0.8])
+    axs[2, 1].set_ylim([-0.5, 0.5])
+
+    fig.suptitle(f"KiD Surface Precipitation {figtitlelabel}".strip(), y=0.95)
+
+    return fig
+
+
 def plot_hill_precip(cleo_ds, pysdm_ds, figtitlelabel=""):
     """Time series for Cleo and PySDM like (one column of) Figures 3/4 of Hill et al. (2023):
     (a) liquid water path,

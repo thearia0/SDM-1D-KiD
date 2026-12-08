@@ -175,6 +175,14 @@ def main():
     filename = add_figlabel_to_filename("comparison_moist_thermodynamics", figlabel)
     save_or_show_figure(fig, savefigpath, filename)
 
+    fig = comparison.plot_surface_precipitation(
+        cleo_ds=cleo_ds,
+        pysdm_ds=pysdm_ds,
+        figtitlelabel=figlabel,
+    )
+    filename = add_figlabel_to_filename("comparison_surface_precipitation", figlabel)
+    save_or_show_figure(fig, savefigpath, filename)
+
     fig = comparison.plot_hill_precip(
         cleo_ds=cleo_ds,
         pysdm_ds=pysdm_ds,
