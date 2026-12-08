@@ -3,7 +3,7 @@
 load_build_packages() {
   export cxx_compiler="$(command -v mpic++)"
   export c_compiler="$(command -v mpicc)"
-  export cxx_flags="-Werror -Wall -Wextra -pedantic -Wno-unused-parameter -O3"
+  export cxx_flags="-Werror -Wall -Wextra -pedantic -Wno-unused-parameter -O3 -DOMPI_SKIP_MPICXX"
 }
 
 load_runtime_packages() {

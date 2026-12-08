@@ -1,19 +1,21 @@
 #!/bin/bash
-### ----- write the figures for the docs' "CI Results" page ----- ###
-### Copies Cleo's and PySDM's plots (the comparison plots should already be in
+### ----- write the figures for the "CI Results" documentation page ----- ###
+### Copies Cleo's, PySDM's and Bulk Scheme's plots (the comparison plots should already be in
 ### ${cipage}/figures/comparison) into ${cipage}/figures and writes ${cipage}/figures.inc,
 ### the reStructuredText included by ${cipage}/ci_results.rst, with an image of each plot.
 ###
-### usage: ./write_ci_results_page.sh <cipage> <cleo_results_dir> <pysdm_results_dir>
+### usage: ./write_ci_results_page.sh <cipage> <cleo_results_dir> <pysdm_results_dir> <bulk_results_dir>
 set -e
 
 cipage=$1                # e.g. docs/source/ci_results
 cleo_results=$2          # directory of Cleo's plots
 pysdm_results=$3         # directory of PySDM's plots
+bulk_results=$4          # directory of Bulk Scheme's plots
 
-mkdir -p "${cipage}/figures/comparison" "${cipage}/figures/cleo" "${cipage}/figures/pysdm"
+mkdir -p "${cipage}/figures/comparison" "${cipage}/figures/cleo" "${cipage}/figures/pysdm" "${cipage}/figures/bulk"
 cp "${cleo_results}"/*.png "${cipage}/figures/cleo/"
 cp "${pysdm_results}"/*.png "${cipage}/figures/pysdm/"
+cp "${bulk_results}"/*.png "${cipage}/figures/bulk/"
 
 ### write rst section with an image of every .png in figures/${1}, title ${2}
 write_section() {
@@ -24,7 +26,6 @@ write_section() {
   echo
   for fig in "${cipage}/figures/${subdir}"/*.png; do
     [ -e "${fig}" ] || continue
-    echo "$(basename "${fig}" .png)"
     echo
     echo ".. image:: figures/${subdir}/$(basename "${fig}")"
     echo "   :width: 100%"
@@ -37,7 +38,8 @@ write_section() {
   echo
   echo "Results from commit \`\`${GITHUB_SHA:-unknown}\`\` on $(date -u +'%Y-%m-%d %H:%M') UTC."
   echo
-  write_section comparison "Comparison of Cleo and PySDM"
   write_section cleo "Cleo"
   write_section pysdm "PySDM"
+  write_section bulk "Bulk Scheme"
+  write_section comparison "Comparison of Cleo and PySDM"
 } > "${cipage}/figures.inc"

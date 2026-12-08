@@ -4,151 +4,73 @@ on:
   workflow_call:  # called by test_comparison.yaml (on pull_request)
 
 jobs:
-  setup:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Cache YAXT
-        id: cache_yaxt
-        uses: actions/cache@v4
-        with:
-          path: ${{ runner.temp }}/yaxt/
-          key: ${{ runner.os }}-yaxt-cache-v0.12.1
-          restore-keys: |
-            ${{ runner.os }}-yaxt-
-
-      - name: Cache YAC
-        id: cache_yac
-        uses: actions/cache@v4
-        with:
-          path: ${{ runner.temp }}/yac/
-          key: ${{ runner.os }}-yac-cache-v3.20.2
-          restore-keys: |
-            ${{ runner.os }}-yac-
-
-      - name: Install Software Dependencies
-        if: steps.cache_yaxt.outputs.cache-hit != 'true' || steps.cache_yac.outputs.cache-hit != 'true'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-          cmake libopenmpi-dev openmpi-bin \
-          libnetcdff-dev liblapack-dev libfyaml-dev curl
-          apt list --installed
-
-      - name: Build YAXT
-        if: steps.cache_yaxt.outputs.cache-hit != 'true'
-        run: |
-          mkdir yaxt-0.12.1 && cd yaxt-0.12.1
-          curl -s -L "https://mpimet.files.academiccloud.de/s/NGgBGjDKkTyJonk/download?path=%2F&files=yaxt-gitlab-release-0.12.1.tar.gz" | tar xvz --strip-components=1
-          ./configure --without-regard-for-quality --without-example-programs \
-            --without-perf-programs --with-pic --prefix=${{ runner.temp }}/yaxt
-          make -j 4
-          make install
-
-      - name: Build YAC
-        if: steps.cache_yac.outputs.cache-hit != 'true'
-        run: |
-          mkdir yac-v3.20.2 && cd yac-v3.20.2
-          curl -s -L "https://mpimet.files.academiccloud.de/s/NGgBGjDKkTyJonk/download?path=%2F&files=yac-v3.20.2.tar.gz" | tar xvz --strip-components=1
-          ./configure CFLAGS="-fPIC" CC=mpicc FC=mpif90 --disable-mpi-checks \
-            --with-yaxt-root=${{ runner.temp }}/yaxt --prefix=${{ runner.temp }}/yac
-          make -j 4
-          make install
-
   build_run_cleo_1dkid:
     runs-on: ubuntu-latest
-    needs: setup
+    # software dependencies, YAXT and YAC are already in the image (see build_ci_image.yaml)
+    container:
+      image: ghcr.io/yoctoyotta1024/sdm-1d-kid-cleo-ci:latest
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+    permissions:
+      contents: read
+      packages: read
     defaults:
       run:
-        shell: bash -l {0}
+        shell: bash
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Install Software Dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-          cmake libopenmpi-dev openmpi-bin \
-          libnetcdff-dev liblapack-dev libfyaml-dev curl
-          apt list --installed
-
-      - name: Initialise Conda/Mamba
-        uses: conda-incubator/setup-miniconda@v3
-        with:
-          activate-environment: sdm1dkid
-          auto-activate-base: false
-          use-mamba: true
-          miniforge-version: 'latest'
-          conda-remove-defaults: true
-
-      - name: Update Mamba Environment
-        run: |
-          mamba env update -n sdm1dkid -f environment.yaml
 
       - name: Environment Info
         run: |
-          mamba info
-          mamba list
+          which cmake mpicc mpif90 && mpicc --version
+          ls /opt/yacyaxt
           which uv && uv --version
           uv sync --locked
           uv run which python && uv run python --version
-
-      - name: Restore YAXT Cache
-        uses: actions/cache@v4
-        with:
-          path: ${{ runner.temp }}/yaxt/
-          key: ${{ runner.os }}-yaxt-cache-v0.12.1
-
-      - name: Restore YAC Cache
-        uses: actions/cache@v4
-        with:
-          path: ${{ runner.temp }}/yac/
-          key: ${{ runner.os }}-yac-cache-v3.20.2
 
       - name: Build and Compile Cleo python bindings
         run: |
           uv run which python
           python_path=$(uv run which python)
           pwd && ls
-          path2source="/home/runner/work/SDM-1D-KiD/SDM-1D-KiD"
-          path2build="/home/runner/work/SDM-1D-KiD/SDM-1D-KiD/build"
+          path2source="${GITHUB_WORKSPACE}"
+          path2build="${GITHUB_WORKSPACE}/build"
           ./scripts/bash/compile_cleo_python_bindings.sh \
             "vanilla" \
             ${path2source} \
             ${path2build} \
             ${python_path} \
-            ${{ runner.temp }}
+            /opt/yacyaxt
           echo "compilation of bindings complete: " && ls ${path2build}/_deps/cleo-build/cleo_python_bindings/
           echo "current directory:" && pwd
 
       - name: Generate Cleo Initial Conditions
         run: |
           pwd && uv run which python
-          path2build="/home/runner/work/SDM-1D-KiD/SDM-1D-KiD/build"
+          path2build="${GITHUB_WORKSPACE}/build"
           uv run python ./scripts/run_cleo.py ${path2build} "ci_test_cleo" 2 --do_inputfiles
 
       - name: Run Cleo 1-D KiD
         run: |
-          path2build="/home/runner/work/SDM-1D-KiD/SDM-1D-KiD/build"
+          path2build="${GITHUB_WORKSPACE}/build"
           uv run python ./scripts/run_cleo.py ${path2build} "ci_test_cleo" 2 --do_run
 
       - name: Postprocess Cleo 1-D KiD Ensemble of Runs
         run: |
-          path2build="/home/runner/work/SDM-1D-KiD/SDM-1D-KiD/build"
+          path2build="${GITHUB_WORKSPACE}/build"
           uv run python ./scripts/run_cleo.py ${path2build} "ci_test_cleo" 2 --do_postproc
 
       - name: Plot Cleo 1-D KiD Ensemble of Runs
         run: |
-          path2build="/home/runner/work/SDM-1D-KiD/SDM-1D-KiD/build"
+          path2build="${GITHUB_WORKSPACE}/build"
           uv run python ./scripts/run_cleo.py ${path2build} "ci_test_cleo" 2 --do_plot
 
       - name: Upload Cleo 1-D KiD Post-processed Data and Plots
         uses: actions/upload-artifact@v7
         with:
           name: cleo-postproc
-          path: /home/runner/work/SDM-1D-KiD/SDM-1D-KiD/build/cleo/ci_test_cleo/postproc/
+          path: build/cleo/ci_test_cleo/postproc/  # relative to the workspace
           include-hidden-files: true  # Zarr (v2) metadata files, e.g. .zattrs, .zarray
           if-no-files-found: error

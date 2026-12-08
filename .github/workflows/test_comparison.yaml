@@ -12,33 +12,27 @@ jobs:
   pysdm:
     uses: ./.github/workflows/test_pysdm.yaml
 
+  bulk:
+    uses: ./.github/workflows/test_bulk.yaml
+
   compare_cleo_pysdm_1dkid:
     runs-on: ubuntu-latest
     needs: [cleo, pysdm]
     defaults:
       run:
-        shell: bash -l {0}
+        shell: bash
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Initialise Conda/Mamba
-        uses: conda-incubator/setup-miniconda@v3
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
         with:
-          activate-environment: sdm1dkid
-          auto-activate-base: false
-          use-mamba: true
-          miniforge-version: 'latest'
-          conda-remove-defaults: true
-
-      - name: Update Mamba Environment
-        run: |
-          mamba env update -n sdm1dkid -f environment.yaml
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
 
       - name: Environment Info
         run: |
-          mamba info
-          mamba list
           which uv && uv --version
           uv sync --locked
           uv run which python && uv run python --version
@@ -75,7 +69,7 @@ jobs:
           retention-days: 7
 
   publish_docs_with_ci_results:
-    needs: compare_cleo_pysdm_1dkid
+    needs: [compare_cleo_pysdm_1dkid, bulk]
     # Only publish documentation when merging into `origin/main`.`
     if: "github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'yoctoyotta1024/SDM-1D-KiD'"
     permissions:

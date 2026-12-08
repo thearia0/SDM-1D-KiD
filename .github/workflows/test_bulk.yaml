@@ -1,34 +1,26 @@
 name: build and run bulk scheme 1-D KiD
 
-on: pull_request
+on:
+  workflow_call:  # called by test_comparison.yaml (on pull_request)
 
 jobs:
   run_bulk_scheme_1dkid:
     runs-on: ubuntu-latest
     defaults:
       run:
-        shell: bash -l {0}
+        shell: bash
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Initialise Conda/Mamba
-        uses: conda-incubator/setup-miniconda@v3
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
         with:
-          activate-environment: sdm1dkid
-          auto-activate-base: false
-          use-mamba: true
-          miniforge-version: 'latest'
-          conda-remove-defaults: true
-
-      - name: Update Mamba Environment
-        run: |
-          mamba env update -n sdm1dkid -f environment.yaml
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
 
       - name: Environment Info
         run: |
-          mamba info
-          mamba list
           which uv && uv --version
           uv sync --locked
           uv run which python && uv run python --version
@@ -53,3 +45,11 @@ jobs:
         run: |
           path2build="/home/runner/work/SDM-1D-KiD/SDM-1D-KiD/build"
           uv run python ./scripts/run_bulk_scheme.py ${path2build} "ci_test_bulk" 1 --do_plot
+
+      - name: Upload Bulk Scheme 1-D KiD Post-processed Data and Plots
+        uses: actions/upload-artifact@v7
+        with:
+          name: bulk-postproc
+          path: /home/runner/work/SDM-1D-KiD/SDM-1D-KiD/build/bulk_scheme/ci_test_bulk/postproc/
+          include-hidden-files: true  # Zarr (v2) metadata files, e.g. .zattrs, .zarray
+          if-no-files-found: error
