@@ -1,6 +1,7 @@
 name: build and run bulk scheme 1-D KiD
 
-on: pull_request
+on:
+  workflow_call:  # called by test_comparison.yaml (on pull_request)
 
 jobs:
   run_bulk_scheme_1dkid:
@@ -53,3 +54,11 @@ jobs:
         run: |
           path2build="/home/runner/work/SDM-1D-KiD/SDM-1D-KiD/build"
           uv run python ./scripts/run_bulk_scheme.py ${path2build} "ci_test_bulk" 1 --do_plot
+
+      - name: Upload Bulk Scheme 1-D KiD Post-processed Data and Plots
+        uses: actions/upload-artifact@v7
+        with:
+          name: bulk-postproc
+          path: /home/runner/work/SDM-1D-KiD/SDM-1D-KiD/build/bulk_scheme/ci_test_bulk/postproc/
+          include-hidden-files: true  # Zarr (v2) metadata files, e.g. .zattrs, .zarray
+          if-no-files-found: error

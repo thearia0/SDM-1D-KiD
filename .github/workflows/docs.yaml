@@ -6,7 +6,7 @@ on:
   workflow_call:  # from test_comparison.yaml to publish docs with CI results on main
     inputs:
       with_ci_results:
-        description: "Add plots from the Cleo and PySDM CI runs to the CI Results page"
+        description: "Add plots from the Cleo, PySDM and Bulk Scheme CI runs to the docs"
         type: boolean
         default: false
 
@@ -67,13 +67,21 @@ jobs:
           name: pysdm-postproc
           path: ${{ runner.temp }}/pysdm-postproc/
 
+      - name: Download Bulk Scheme 1-D KiD Post-processed Data and Plots
+        if: inputs.with_ci_results
+        uses: actions/download-artifact@v8
+        with:
+          name: bulk-postproc
+          path: ${{ runner.temp }}/bulk-postproc/
+
       - name: Write CI Results Page
         if: inputs.with_ci_results
         run: |
           ./scripts/bash/write_ci_results_page.sh \
             docs/source/ci_results \
             ${{ runner.temp }}/cleo-postproc/results \
-            ${{ runner.temp }}/pysdm-postproc/results
+            ${{ runner.temp }}/pysdm-postproc/results \
+            ${{ runner.temp }}/bulk-postproc/results
 
       - name: Build docs
         run: |
@@ -88,7 +96,7 @@ jobs:
   publish:
     needs: build
     # Only publish documentation (with CI results) when merging into `origin/main`, i.e. when
-    # called by test_comparison.yaml after the Cleo and PySDM CI runs on main.
+    # called by test_comparison.yaml after the Cleo, PySDM and Bulk Scheme CI runs on main.
     if: "inputs.with_ci_results && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'yoctoyotta1024/SDM-1D-KiD'"
     permissions:
       contents: write
