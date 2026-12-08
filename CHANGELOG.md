@@ -2,6 +2,12 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## [v0.8.0](https://github.com/yoctoyotta1024/SDM-1D-KiD/compare/3158bcca92b922785d6070efb2838450b0b6975d..v0.8.0) - 2026-12-08
+#### Features
+- add plot of surface precipitation to comparison - ([3158bcc](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/3158bcca92b922785d6070efb2838450b0b6975d)) - clara.bayley
+
+- - -
+
 ## [v0.7.1](https://github.com/yoctoyotta1024/SDM-1D-KiD/compare/f37925a67bcdf1112b733fc23e49491957705c07..v0.7.1) - 2026-12-08
 #### Bug Fixes
 - skip OpenMPI's deprecated C++ bindings (unused by Cleo) with -DOMPI_SKIP_MPICXX - ([9180af5](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/9180af59b152d464bc4c56dce7092a6d948151f6)) - clara.bayley
