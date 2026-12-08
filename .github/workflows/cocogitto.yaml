@@ -10,7 +10,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
-      - uses: astral-sh/setup-uv@v3
+      - uses: astral-sh/setup-uv@v6
 
       - name: conventional commits compliance check with cocogitto
         uses: oknozor/cocogitto-action@v3
