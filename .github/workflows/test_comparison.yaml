@@ -20,28 +20,19 @@ jobs:
     needs: [cleo, pysdm]
     defaults:
       run:
-        shell: bash -l {0}
+        shell: bash
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Initialise Conda/Mamba
-        uses: conda-incubator/setup-miniconda@v3
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
         with:
-          activate-environment: sdm1dkid
-          auto-activate-base: false
-          use-mamba: true
-          miniforge-version: 'latest'
-          conda-remove-defaults: true
-
-      - name: Update Mamba Environment
-        run: |
-          mamba env update -n sdm1dkid -f environment.yaml
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
 
       - name: Environment Info
         run: |
-          mamba info
-          mamba list
           which uv && uv --version
           uv sync --locked
           uv run which python && uv run python --version
