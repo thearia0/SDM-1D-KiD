@@ -39,13 +39,11 @@ jobs:
             ${{ runner.os }}-yac-
 
       - name: Install Software Dependencies
-        if: steps.cache_yaxt.outputs.cache-hit != 'true' || steps.cache_yac.outputs.cache-hit != 'true'
-        uses: awalsh128/cache-apt-pkgs-action@latest
-        with:
-          # cmake and curl are already installed on GitHub's ubuntu runners
-          packages: libopenmpi-dev openmpi-bin libnetcdff-dev liblapack-dev libfyaml-dev
-          version: 1.0  # increase to rebuild the cache, e.g. if packages change
-          execute_install_scripts: true  # e.g. so OpenMPI sets up mpicc and mpif90
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+          cmake libopenmpi-dev openmpi-bin \
+          libnetcdff-dev liblapack-dev libfyaml-dev curl
 
       - name: Check Software Dependencies
         if: steps.cache_yaxt.outputs.cache-hit != 'true' || steps.cache_yac.outputs.cache-hit != 'true'
