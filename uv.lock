@@ -525,8 +525,8 @@ wheels = [
 
 [[package]]
 name = "cleopy"
-version = "0.78.2.post3.dev0+0d3cbbd7"
-source = { git = "https://github.com/yoctoyotta1024/CLEO.git?rev=0d3cbbd74a1ffc5affeda5b8b611219d0e2dbbc1#0d3cbbd74a1ffc5affeda5b8b611219d0e2dbbc1" }
+version = "0.83.0"
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "awkward" },
     { name = "dask" },
@@ -536,6 +536,10 @@ dependencies = [
     { name = "scipy" },
     { name = "xarray" },
     { name = "zarr" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/35/df/25eecc661e4165e6bcc32bc5ae2ece36056b355af89b7c1c8a9ede598fce/cleopy-0.83.0.tar.gz", hash = "sha256:271840da4c4f2057fe9d5da18099e0087234446e950f2bcd5fabbe57e308a9f7", size = 723078, upload-time = "2026-12-09T13:44:04.889Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/60/2f/c5df9f3d2b26bcb9f64bec09142dd88447828c940ad433c7116c8656d871/cleopy-0.83.0-py3-none-any.whl", hash = "sha256:31ca44f7c161a1bb4c50a40270fd08bb0d76656ca255df0d930440bc353f2208", size = 63050, upload-time = "2026-12-09T13:44:03.934Z" },
 ]
 
 [[package]]
@@ -3373,7 +3377,7 @@ test = [
 [package.metadata]
 requires-dist = [
     { name = "awkward" },
-    { name = "cleopy", git = "https://github.com/yoctoyotta1024/CLEO.git?rev=0d3cbbd74a1ffc5affeda5b8b611219d0e2dbbc1" },
+    { name = "cleopy", specifier = "==0.83.0" },
     { name = "dask" },
     { name = "matplotlib" },
     { name = "metpy" },

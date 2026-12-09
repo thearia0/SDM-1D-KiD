@@ -5,7 +5,7 @@ This page doesn't document how to run a model with the KiD. Instead it lists
 the similarities and differences between the Cleo and PySDM KiD Setups.
 
 TL;DR Most of the dynamics and initial superdroplets now match between Cleo and PySDM;
-the collision kernel and fall speeds are the largest remaining differences.
+the boundary conditions and fall speeds are the largest remaining differences.
 
 
 The same in Cleo and PySDM
@@ -38,22 +38,26 @@ The same in Cleo and PySDM
 - **Radius sampling:** α = 1.0 alpha sampling with quasirandom radii, and
   independent seeds for radii, positions and collisions.
 
-**Diagnostics:** cloud water is 1–40 µm and rain is ≥ 40 µm.
+**Collisions**
 
-**Collisions:** coalescence efficiency is 1 in both.
+- The ``long1974`` kernel option in Cleo and PySDM is identical
+- The collision kernel options ``berry1967`` and ``consteffhydro`` in Cleo
+  and PySDM are the same, except for the fall speeds (see below). Note that the ``simmel2002``
+  kernel option in Cleo has no equivalent in PySDM
+- coalescence efficiency is assumed 1 (for all droplets) in all kernel options of both
+  Cleo and PySDM
+
+**Diagnostics:** cloud water is 1–40 µm and rain is ≥ 40 µm.
 
 
 Differences current settings cannot remove
 --------------------------------------------
 
-- **Collision kernel**
-    - Cleo (``LongHydroProb``): geometric kernel × Long's collision efficiency (Simmel et al. 2002), with Simmel fall speeds
-    - PySDM (``Hydrodynamic`` or ``Long1974``): Berry 1967 efficiency or Long 1974 polynomial fit; neither matches Cleo
-    - Probably this is the largest difference, especially on when rain starts and how much
 - **Fall speeds**
-    - Cleo (Simmel et al. (2002) in the collision kernel; Rogers / Gunn & Kinzer 1949 for sedimentation)
-    - PySDM (Gunn & Kinzer 1949; ``Formulae`` default)
-    - Affects collisions and to a probably negligible extent sedimentation
+    - Cleo: Rogers / Gunn & Kinzer 1949 except for in ``simmel2002`` collision kernel which uses
+      Simmel et al. (2002) terminal velocity parameterisation
+    - PySDM: Gunn & Kinzer 1949 (``Formulae`` default)
+    - May affect collision probabilities even with same kernel, and to a probably negligible extent sedimentation
 - **superdroplet generation at bottom boundaries** if ``xi_by_dry_air_density != False``**
     - (###WIP) the two models don't scale the number concentration the same way yet.
     - (###WIP) Cleo doesn't generate superdroplets using alpha sampling during runtime
@@ -66,9 +70,43 @@ Differences current settings cannot remove
     - PySDM initialises random positions throughout the whole domain
     - PySDM may have extra noise in droplet positions (about ±6% scatter in number per gridbox)
 
-For a fair comparison, the kernel and fall-speed mismatch matters most. To match
-Cleo exactly, PySDM would need a custom kernel with Long's efficiency and Simmel
-fall speeds.
+For a fair comparison, use the same ``collision_kernel`` in both models. ``long1974`` also
+removes the fall-speed difference from collisions (but not sedimentation) entirely.
+
+
+More Minor Differences
+-----------------------
+
+These are mainly differences in physics formulae or algorithms which could be
+removed or made more similar.
+
+*Could be aligned with alternative choices for PySDM settings*
+
+- **Kinetic effects:** PySDM uses Fuchs-Sutugin corrections to vapour diffusivity and
+  thermal conductivity (``diffusion_kinetics="FuchsSutugin"``), Cleo uses none
+  (PySDM ``diffusion_kinetics="Neglect"`` matches Cleo).
+- **Ventilation:** Cleo includes a ventilation factor in condensation/evaporation, PySDM
+  neglects it by default (PySDM ``ventilation="PruppacherAndRasmussen1979"`` is similar).
+- **Kappa:** Cleo's constants give κ = 1.2454, PySDM uses 1.243.
+- **Collision substepping:** PySDM substeps adaptively (``coalescence_adaptive=True``), Cleo
+  uses a fixed timestep. Both compute γ as in Shima et al. 2009, so
+  ``coalescence_adaptive=False`` matches Cleo.
+
+*Could be made more similar but not identical*
+
+- **Diffusivity and conductivity:** depend on T and p in Cleo, constant in PySDM
+  (``diffusion_thermics="Neglect"``).
+- **Saturation vapour pressure:** Magnus-type in Cleo, ``FlatauWalkoCotton`` in PySDM.
+- **Kelvin term:** a = 3.3e-7/T m K in Cleo, ~3.1e-7/T m K in PySDM (from σ = 0.072 J m⁻²).
+- **Latent heat:** constant in Cleo, temperature dependent in PySDM (``Kirchhoff``).
+
+*A possible approach to the minor differences...*
+
+- Allow PySDM ``Formulae`` options to be set from ``scripts/run_pysdm.py``.
+- Run sensitivity ensembles with PySDM using ``diffusion_kinetics="Neglect"``, then also with
+  ``ventilation="PruppacherAndRasmussen1979"``, and separately with
+  ``coalescence_adaptive=False``.
+- Attribute a difference to these choices if it changes by more than the ensemble spread.
 
 
 Differences in how output is recorded

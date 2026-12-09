@@ -79,6 +79,7 @@ class PySDMKiDDynamics:
             kappa=float(sdm_settings["kappa"]),
             precip=sdm_settings["is_precip"],
             collision_kernel=sdm_settings["collision_kernel"],
+            colleff=float(sdm_settings["colleff"]),
             save_spec_and_attr_times=save_spec_and_attr_times,
             cloud_water_radius_range=cloud_water_radius_range,
             rain_water_radius_range=rain_water_radius_range,
