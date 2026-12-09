@@ -133,7 +133,10 @@ def inputfiles(tmppath, binpath, ensemble_name, ensemble_size):
         1.243  # aerosol hygroscopicity factor (1.243 is approx. equal to Cleo default)
     )
     is_precip = True  # enable/disable precipitation scheme
-    collision_kernel = "berry"  # name of collision kernel (either "berry" or "long")
+    collision_kernel = "long"  # name of collision kernel: berry, long or geometric
+    colleff = (
+        1.0  # constant collision efficiency (only for "geometric" collision_kernel)
+    )
 
     ### timesteps
     timestep = 1.25  # time between SD collision [s]
@@ -202,6 +205,7 @@ def inputfiles(tmppath, binpath, ensemble_name, ensemble_size):
             "t_end": t_end,
             "is_precip": is_precip,
             "collision_kernel": collision_kernel,
+            "colleff": colleff,
             "kappa": kappa,
             "outputdir": str(outputdir),
             "output_timestep": output_timestep,

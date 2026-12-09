@@ -21,7 +21,11 @@ between v3.1.0 and v3.1.1
 import numpy as np
 from PySDM import Formulae
 from PySDM.dynamics import condensation
-from PySDM.dynamics.collisions.collision_kernels import Hydrodynamic, Long1974
+from PySDM.dynamics.collisions.collision_kernels import (
+    Geometric,
+    Hydrodynamic,
+    Long1974,
+)
 from PySDM.physics import si
 from scipy.integrate import solve_ivp
 from scipy.interpolate import interp1d
@@ -52,6 +56,7 @@ class Settings:
         precip: bool = True,
         formulae: Formulae = None,
         collision_kernel: str = "berry",
+        colleff: float = 1.0,
         save_spec_and_attr_times=(),
         cloud_water_radius_range=(1 * si.um, 50 * si.um),
         rain_water_radius_range=(50 * si.um, np.inf * si.um),
@@ -159,7 +164,12 @@ class Settings:
         self.condensation_adaptive = True
         self.condensation_update_thd = False
 
-        valid_collision_kernels = {"berry": Hydrodynamic, "long": Long1974}
+        # colleff (constant collision efficiency) is only used by the "geometric" kernel
+        valid_collision_kernels = {
+            "berry": Hydrodynamic,
+            "long": Long1974,
+            "geometric": lambda: Geometric(collection_efficiency=colleff),
+        }
         if collision_kernel not in valid_collision_kernels:
             raise ValueError(
                 f"collision_kernel '{collision_kernel}' not recognised, possible "
