@@ -134,7 +134,7 @@ def inputfiles(tmppath, binpath, ensemble_name, ensemble_size):
     )
     is_precip = True  # enable/disable precipitation scheme
     collision_kernel = (
-        "long1974"  # name of collision kernel: berry1967, long1974 or consteffhydro
+        "berry1967"  # name of collision kernel: berry1967, long1974 or consteffhydro
     )
     colleff = (
         1.0  # constant collision efficiency (only for "consteffhydro" collision_kernel)
