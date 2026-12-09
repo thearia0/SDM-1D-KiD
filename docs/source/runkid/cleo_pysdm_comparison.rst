@@ -74,6 +74,41 @@ For a fair comparison, use the same ``collision_kernel`` in both models. ``long1
 removes the fall-speed difference from collisions (but not sedimentation) entirely.
 
 
+More Minor Differences
+-----------------------
+
+These are mainly differences in physics formulae or algorithms which could be
+removed or made more similar.
+
+*Could be aligned with alternative choices for PySDM settings*
+
+- **Kinetic effects:** PySDM uses Fuchs-Sutugin corrections to vapour diffusivity and
+  thermal conductivity (``diffusion_kinetics="FuchsSutugin"``), Cleo uses none
+  (PySDM ``diffusion_kinetics="Neglect"`` matches Cleo).
+- **Ventilation:** Cleo includes a ventilation factor in condensation/evaporation, PySDM
+  neglects it by default (PySDM ``ventilation="PruppacherAndRasmussen1979"`` is similar).
+- **Kappa:** Cleo's constants give κ = 1.2454, PySDM uses 1.243.
+- **Collision substepping:** PySDM substeps adaptively (``coalescence_adaptive=True``), Cleo
+  uses a fixed timestep. Both compute γ as in Shima et al. 2009, so
+  ``coalescence_adaptive=False`` matches Cleo.
+
+*Could be made more similar but not identical*
+
+- **Diffusivity and conductivity:** depend on T and p in Cleo, constant in PySDM
+  (``diffusion_thermics="Neglect"``).
+- **Saturation vapour pressure:** Magnus-type in Cleo, ``FlatauWalkoCotton`` in PySDM.
+- **Kelvin term:** a = 3.3e-7/T m K in Cleo, ~3.1e-7/T m K in PySDM (from σ = 0.072 J m⁻²).
+- **Latent heat:** constant in Cleo, temperature dependent in PySDM (``Kirchhoff``).
+
+*A possible approach to the minor differences...*
+
+- Allow PySDM ``Formulae`` options to be set from ``scripts/run_pysdm.py``.
+- Run sensitivity ensembles with PySDM using ``diffusion_kinetics="Neglect"``, then also with
+  ``ventilation="PruppacherAndRasmussen1979"``, and separately with
+  ``coalescence_adaptive=False``.
+- Attribute a difference to these choices if it changes by more than the ensemble spread.
+
+
 Differences in how output is recorded
 ------------------------------------------
 
