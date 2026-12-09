@@ -175,6 +175,10 @@ def inputfiles(
     )
     enable_condensation = True  # true enables condensation in microphysics
     enable_collisions = True  # true enables collisions in microphysics
+    collision_kernel = "simmel2002"  # name of collision kernel: berry1967, simmel2002, long1974 or consteffhydro
+    colleff = (
+        1.0  # constant collision efficiency (only for "consteffhydro" collision_kernel)
+    )
 
     ### domain
     ngbxs = int(np.ceil((zmax - zmin) / zdelta))  # total number of gridboxes
@@ -253,6 +257,8 @@ def inputfiles(
             "enable_terminal_velocity": enable_terminal_velocity,
             "enable_condensation": enable_condensation,
             "enable_collisions": enable_collisions,
+            "collision_kernel": collision_kernel,
+            "colleff": colleff,
         }
         generate_inputfiles.main(
             config_filename,

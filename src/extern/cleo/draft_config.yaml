@@ -88,6 +88,9 @@ microphysics:
     MINSUBTSTEP : 0.0005                        # minimum subtimestep in cases of substepping [s]
     rtol : 0.0                                  # relative tolerance for implicit Euler integration
     atol : 0.001                                # absolute tolerance for implicit Euler integration
+  collisions:
+    constcolleff:
+      colleff : XXX                             # constant collision efficiency (only for consteffhydro collision_kernel)
 
 ### Bounday Conditions Parameters ###
 boundary_conditions:
@@ -110,6 +113,7 @@ python_bindings:
   enable_terminal_velocity : XXX                  # true enables terminal velocity in superdroplet motion
   enable_condensation : XXX                       # true enables condensation in microphysics
   enable_collisions : XXX                         # true enables collisions in microphysics
+  collision_kernel : XXX                          # name of collision kernel: berry1967, simmel2002, long1974 or consteffhydro
   enable_observers:                               # true for the following set enables various observers
       time : true
       gbxindex : true                             # Note: currently gbxindex observer *must* be "true"
