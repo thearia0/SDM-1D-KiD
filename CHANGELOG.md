@@ -2,6 +2,21 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## [v0.9.0](https://github.com/yoctoyotta1024/SDM-1D-KiD/compare/099ef0d8374a4cbf6257058c2cfb0fe2337ee948..v0.9.0) - 2026-12-09
+#### Documentation
+- add more minor differences to pysdm vs cleo comparison document - ([5dfc5a7](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/5dfc5a78af2a91b2dad9df9f9a284d6f29c78cc0)) - clara.bayley
+- update on what is different about collisions and terminal velocities - ([2da458c](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/2da458c9de1dba9492452d7bc315f7dd9bd920ad)) - clara.bayley
+#### Features
+- allow geometric kernel (consteffhydro) in pysdm - ([1ead70a](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/1ead70abcce4f37a591e2152c561e8cf293ea46b)) - clara.bayley
+- add settings to choose collision kernel in Cleo - ([6a53103](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/6a531038842f2e804b1793d047f21633bc915690)) - clara.bayley
+#### Miscellaneous Chores
+- update cleo and pinned cleopy version - ([099ef0d](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/099ef0d8374a4cbf6257058c2cfb0fe2337ee948)) - clara.bayley
+#### Refactoring
+- set both Cleo and PySDM kernel to Berry 1967 - ([72f612c](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/72f612cebdb26dcf37e3ce8174ba22912e445680)) - clara.bayley
+- rename PySDM collision kernel options to match Cleo's - ([ce58f03](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/ce58f03ee70343627518460501e5443c26e25de9)) - clara.bayley
+
+- - -
+
 ## [v0.8.0](https://github.com/yoctoyotta1024/SDM-1D-KiD/compare/3158bcca92b922785d6070efb2838450b0b6975d..v0.8.0) - 2026-12-08
 #### Features
 - add plot of surface precipitation to comparison - ([3158bcc](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/3158bcca92b922785d6070efb2838450b0b6975d)) - clara.bayley
