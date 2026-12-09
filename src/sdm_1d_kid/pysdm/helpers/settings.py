@@ -55,7 +55,7 @@ class Settings:
         enable_condensation: bool = True,
         precip: bool = True,
         formulae: Formulae = None,
-        collision_kernel: str = "berry",
+        collision_kernel: str = "berry1967",
         colleff: float = 1.0,
         save_spec_and_attr_times=(),
         cloud_water_radius_range=(1 * si.um, 50 * si.um),
@@ -164,11 +164,12 @@ class Settings:
         self.condensation_adaptive = True
         self.condensation_update_thd = False
 
-        # colleff (constant collision efficiency) is only used by the "geometric" kernel
+        # names (keys) for valid_collision_kernels match Cleo's options;
+        # colleff (constant collision efficiency) is only used by "consteffhydro"
         valid_collision_kernels = {
-            "berry": Hydrodynamic,
-            "long": Long1974,
-            "geometric": lambda: Geometric(collection_efficiency=colleff),
+            "berry1967": Hydrodynamic,
+            "long1974": Long1974,
+            "consteffhydro": lambda: Geometric(collection_efficiency=colleff),
         }
         if collision_kernel not in valid_collision_kernels:
             raise ValueError(

@@ -50,8 +50,8 @@ kid_config:
 sdm_settings:
   is_precip: XXX                              # enable/disable precipitation scheme
   kappa: XXX                                  # aerosol hygroscopicity factor
-  collision_kernel: XXX                       # name of collision kernel: berry, long or geometric
-  colleff: XXX                                # constant collision efficiency (only for geometric collision_kernel)
+  collision_kernel: XXX                       # name of collision kernel: berry1967, long1974 or consteffhydro
+  colleff: XXX                                # constant collision efficiency (only for consteffhydro collision_kernel)
 
 ### Output Parameters ###
 outputdata:
