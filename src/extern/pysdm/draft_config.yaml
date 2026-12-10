@@ -48,7 +48,8 @@ kid_config:
 
 ### SDM Runtime Parameters ###
 sdm_settings:
-  is_precip: XXX                              # enable/disable precipitation scheme
+  enable_terminal_velocity: XXX               # true enables sedimentation of superdroplets
+  enable_collisions: XXX                      # true enables collisions in microphysics
   kappa: XXX                                  # aerosol hygroscopicity factor
   collision_kernel: XXX                       # name of collision kernel: berry1967, long1974 or consteffhydro
   colleff: XXX                                # constant collision efficiency (only for consteffhydro collision_kernel)

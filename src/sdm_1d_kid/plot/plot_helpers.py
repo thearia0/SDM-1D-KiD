@@ -84,14 +84,18 @@ def plot_ensemble_colourmap(ax, da, cbar_label, cbar_kwargs=None, **kwargs):
     ax.set_title("")
 
 
-def plot_ensemble_line(ax, x, da, dim, step=None, **kwargs):
+def plot_ensemble_line(ax, x, da, dim, step=None, plot_each_member=False, **kwargs):
     """Plot ensemble mean of 'da' (dims: ensemble, dim) against x, with shading for
     the minimum to maximum across ensemble members."""
     da = da.transpose("ensemble", dim)
     mean = da.mean("ensemble")
     if step is not None:
+        if plot_each_member:
+            ax.step(x, da.T, where=step, color="grey", linewidth=0.5, alpha=0.3)
         (line,) = ax.step(x, mean, where=step, **kwargs)
     else:
+        if plot_each_member:
+            ax.plot(x, da.T, color="grey", linewidth=0.5, alpha=0.3)
         (line,) = ax.plot(x, mean, **kwargs)
     ax.fill_between(
         x,

@@ -32,7 +32,11 @@ from PySDM.initialisation.hygroscopic_equilibrium import equilibrate_wet_radii
 
 
 def get_seeded_backend(rng):
-    formulae = Formulae(seed=int(rng.integers(0, 2**32)))
+    formulae = Formulae(
+        seed=int(rng.integers(0, 2**32)),
+        ventilation="PruppacherAndRasmussen1979",
+    )
+
     return CPU(formulae=formulae, n_dims=1)
 
 

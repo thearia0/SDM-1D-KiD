@@ -132,13 +132,12 @@ def inputfiles(tmppath, binpath, ensemble_name, ensemble_size):
     kappa = (
         1.243  # aerosol hygroscopicity factor (1.243 is approx. equal to Cleo default)
     )
-    is_precip = True  # enable/disable precipitation scheme
+    enable_terminal_velocity = True  # true enables sedimentation of superdroplets
+    enable_collisions = True  # true enables collisions in microphysics
     collision_kernel = (
         "berry1967"  # name of collision kernel: berry1967, long1974 or consteffhydro
     )
-    colleff = (
-        1.0  # constant collision efficiency (only for "consteffhydro" collision_kernel)
-    )
+    colleff = 0.75  # constant collision efficiency (only for "consteffhydro" collision_kernel)
 
     ### timesteps
     timestep = 1.25  # time between SD collision [s]
@@ -205,7 +204,8 @@ def inputfiles(tmppath, binpath, ensemble_name, ensemble_size):
             "is_approx_drhod_dz": is_approx_drhod_dz,
             "timestep": timestep,
             "t_end": t_end,
-            "is_precip": is_precip,
+            "enable_terminal_velocity": enable_terminal_velocity,
+            "enable_collisions": enable_collisions,
             "collision_kernel": collision_kernel,
             "colleff": colleff,
             "kappa": kappa,

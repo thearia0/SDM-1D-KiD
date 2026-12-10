@@ -50,7 +50,7 @@ bulk_ensemble_size=1
 ### ------- extra run parameters for pysdm scheme ------- ###
 pysdm_ensemble_name="testing"
 pysdm_ensemble_size=10
-pysdm_max_parallel=10 # max. no. of ensemble members to run at the same time (1 = one after another)
+pysdm_max_parallel=30 # max. no. of ensemble members to run at the same time (1 = one after another)
 pysdm_logdir="./build/log/${jobid}_runs/pysdm"      # directory for logs of members run in parallel ("" = default, see run_pysdm.py)
 ### ---------------------------------------------------- ###
 

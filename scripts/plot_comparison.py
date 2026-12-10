@@ -111,6 +111,7 @@ def open_datasets(cleo_datasets, pysdm_datasets):
     ### --- SCRIPT INPUT PARAMETERS --- ###
     ignore_attrs = [
         "config.run_ensemble.ensemble_name",
+        "config.run_ensemble.original_ensemble_name",  # set by rename_dataset.py
         "config.run_ensemble.ensemble_size",
         "config.run_ensemble.run_name",
         "config.generate_inputfiles.superdroplet_initialisation.alpha_seed",
@@ -136,7 +137,14 @@ def open_datasets(cleo_datasets, pysdm_datasets):
 
 
 # %% ----------------------------- MAIN PROGRAM ------------------------------ #
-def main():
+def main(
+    do_plot_thermodynamics=True,
+    do_plot_precip=True,
+    do_plot_hill=True,
+    do_plot_dsds=True,
+):
+    import matplotlib
+
     from sdm_1d_kid.plot import comparison
     from sdm_1d_kid.plot.plot_helpers import save_or_show_figure, set_seaborn_plot_style
 
@@ -144,54 +152,77 @@ def main():
         return filename + (f"_{figlabel}" if figlabel else "") + ".png"
 
     args = parse_arguments()
-    if args.savefigpath is not None and not args.savefigpath.is_dir():
-        raise FileNotFoundError(
-            f"directory to save figures in does not exist: {args.savefigpath}"
-        )
+    if args.savefigpath is not None:
+        matplotlib.use("Agg")
+        if not args.savefigpath.is_dir():
+            raise FileNotFoundError(
+                f"directory to save figures in does not exist: {args.savefigpath}"
+            )
 
     # open datasets and cut out any reservoir below the surface
-    cleo_ds, pysdm_ds = open_datasets(args.cleo_datasets, args.pysdm_datasets)
-    cleo_ds = cleo_ds.isel(height=(cleo_ds.height_lower >= 0.0).values)
-    pysdm_ds = pysdm_ds.isel(height=(pysdm_ds.height_lower >= 0.0).values)
+    cleo_ds_full, pysdm_ds_full = open_datasets(args.cleo_datasets, args.pysdm_datasets)
+    cleo_ds = cleo_ds_full.isel(height=(cleo_ds_full.height_lower >= 0.0).values)
+    pysdm_ds = pysdm_ds_full.isel(height=(pysdm_ds_full.height_lower >= 0.0).values)
 
     # plot comparison between datasets
     figlabel = args.figlabel
     savefigpath = args.savefigpath.resolve() if args.savefigpath is not None else None
     set_seaborn_plot_style()
 
-    fig = comparison.plot_dry_thermodynamics(
-        cleo_ds=cleo_ds,
-        pysdm_ds=pysdm_ds,
-        figtitlelabel=figlabel,
-    )
-    filename = add_figlabel_to_filename("comparison_dry_thermodynamics", figlabel)
-    save_or_show_figure(fig, savefigpath, filename)
+    if do_plot_thermodynamics:
+        fig = comparison.plot_dry_thermodynamics(
+            cleo_ds=cleo_ds,
+            pysdm_ds=pysdm_ds,
+            figtitlelabel=figlabel,
+        )
+        filename = add_figlabel_to_filename("comparison_dry_thermodynamics", figlabel)
+        save_or_show_figure(fig, savefigpath, filename)
 
-    fig = comparison.plot_moist_thermodynamics(
-        cleo_ds=cleo_ds,
-        pysdm_ds=pysdm_ds,
-        figtitlelabel=figlabel,
-    )
-    filename = add_figlabel_to_filename("comparison_moist_thermodynamics", figlabel)
-    save_or_show_figure(fig, savefigpath, filename)
+        fig = comparison.plot_moist_thermodynamics(
+            cleo_ds=cleo_ds,
+            pysdm_ds=pysdm_ds,
+            figtitlelabel=figlabel,
+        )
+        filename = add_figlabel_to_filename("comparison_moist_thermodynamics", figlabel)
+        save_or_show_figure(fig, savefigpath, filename)
 
-    fig = comparison.plot_surface_precipitation(
-        cleo_ds=cleo_ds,
-        pysdm_ds=pysdm_ds,
-        figtitlelabel=figlabel,
-    )
-    filename = add_figlabel_to_filename("comparison_surface_precipitation", figlabel)
-    save_or_show_figure(fig, savefigpath, filename)
+    if do_plot_precip:
+        fig = comparison.plot_surface_precipitation(
+            cleo_ds=cleo_ds,
+            pysdm_ds=pysdm_ds,
+            figtitlelabel=figlabel,
+        )
+        filename = add_figlabel_to_filename(
+            "comparison_surface_precipitation", figlabel
+        )
+        save_or_show_figure(fig, savefigpath, filename)
 
-    fig = comparison.plot_hill_precip(
-        cleo_ds=cleo_ds,
-        pysdm_ds=pysdm_ds,
-        figtitlelabel=figlabel,
-    )
-    filename = add_figlabel_to_filename("comparison_hill_precip", figlabel)
-    save_or_show_figure(fig, savefigpath, filename)
+    if do_plot_hill:
+        fig = comparison.plot_hill_precip(
+            cleo_ds=cleo_ds,
+            pysdm_ds=pysdm_ds,
+            figtitlelabel=figlabel,
+        )
+        filename = add_figlabel_to_filename("comparison_hill_precip", figlabel)
+        save_or_show_figure(fig, savefigpath, filename)
+
+    if do_plot_dsds:
+        fig_number, fig_mass = comparison.plot_droplet_size_distributions(
+            cleo_ds=cleo_ds_full,
+            pysdm_ds=pysdm_ds_full,
+            figtitlelabel=figlabel,
+        )
+        filename = add_figlabel_to_filename("comparison_dsds_number", figlabel)
+        save_or_show_figure(fig_number, savefigpath, filename)
+        filename = add_figlabel_to_filename("comparison_dsds_mass", figlabel)
+        save_or_show_figure(fig_mass, savefigpath, filename)
 
 
 # %% ----------------------------- RUN PROGRAM ------------------------------- #
 if __name__ == "__main__":
-    main()
+    main(
+        do_plot_thermodynamics=True,
+        do_plot_precip=True,
+        do_plot_hill=True,
+        do_plot_dsds=True,
+    )

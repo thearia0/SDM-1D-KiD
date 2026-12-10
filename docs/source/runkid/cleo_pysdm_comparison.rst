@@ -11,7 +11,7 @@ the boundary conditions and fall speeds are the largest remaining differences.
 The same in Cleo and PySDM
 ---------------------------
 
-**Dynamics**
+**Dynamics:**
 
 - **Updraught:** the same ρ\_d·w(t) sinusoid, giving the same Courant number
   rhod_w(t + dt/2)·dt/dz, and the same ρ\_d g-factor.
@@ -28,17 +28,18 @@ The same in Cleo and PySDM
 - **Vapour:** changes from condensation are kept from one step to the next, and
   neither model feeds an advective tendency into its condensation substeps.
 
-**Initial superdroplets**
+**Initial Droplet Size Distribution (DSD):**
 
 - **Aerosol spectrum:** default is a lognormal with 40 nm geometric mean radius
   and geometric standard deviation 1.4, sampled over the same 9.52–168 nm
-  range (``cmn.get_initial_spectrum_and_size_range``).
+  range (``cmn.get_initial_spectrum_and_size_range``). However, Cleo initialises
+  dry aerosol whereas PySDM brings them to equilibrium (see below).
 - **Number concentration:** a uniform 50 cm⁻³ when ``xi_by_dry_air_density``
   for both Cleo and PySDM is ``False``.
 - **Radius sampling:** α = 1.0 alpha sampling with quasirandom radii, and
   independent seeds for radii, positions and collisions.
 
-**Collisions**
+**Collisions:**
 
 - The ``long1974`` kernel option in Cleo and PySDM is identical
 - The collision kernel options ``berry1967`` and ``consteffhydro`` in Cleo
@@ -47,75 +48,77 @@ The same in Cleo and PySDM
 - coalescence efficiency is assumed 1 (for all droplets) in all kernel options of both
   Cleo and PySDM
 
-**Diagnostics:** cloud water is 1–40 µm and rain is ≥ 40 µm.
+**Condensation:**
+
+- Cleo and PySDM both include a ventilation factor in condensation/evaporation, although
+  the exact formulation is different: PySDM follows Pruppacher and Rasmussen 1979;
+  Cleo follows Bayley et al. 2026 (is approx. Pruppacher and Rasmussen 1979 but with
+  cap at 20 for large droplets).
+
+**Output/Diagnostics:**
+
+- cloud water is 1–40 µm and rain is ≥ 40 µm.
 
 
-Differences current settings cannot remove
---------------------------------------------
+**NOTE:** For a fair comparison, use the same ``collision_kernel`` in both models.
+``long1974`` also removes the fall-speed difference entirely from collisions
+(but not sedimentation). Also make sure to include ventilation in both models.
 
-- **Fall speeds**
-    - Cleo: Rogers / Gunn & Kinzer 1949 except for in ``simmel2002`` collision kernel which uses
-      Simmel et al. (2002) terminal velocity parameterisation
-    - PySDM: Gunn & Kinzer 1949 (``Formulae`` default)
-    - May affect collision probabilities even with same kernel, and to a probably negligible extent sedimentation
-- **superdroplet generation at bottom boundaries** if ``xi_by_dry_air_density != False``**
-    - (###WIP) the two models don't scale the number concentration the same way yet.
-    - (###WIP) Cleo doesn't generate superdroplets using alpha sampling during runtime
-- **Particle reservoir below the surface**
-    - Cleo uses circa. 25m grid-box which refreshes each time-step
-    - PySDM uses gridboxes down to circa. -950m which supplies aerosol from below
-    - may cause minor difference in surface ``qvap`` and initial (haze) particle sizes
-- **Superdroplet positions**
-    - Cleo initialises positions per gridbox
-    - PySDM initialises random positions throughout the whole domain
-    - PySDM may have extra noise in droplet positions (about ±6% scatter in number per gridbox)
 
-For a fair comparison, use the same ``collision_kernel`` in both models. ``long1974`` also
-removes the fall-speed difference from collisions (but not sedimentation) entirely.
+Differences in current settings
+--------------------------------
+
+**Fall speeds:**
+
+- Cleo: Rogers / Gunn & Kinzer 1949 except for in ``simmel2002`` collision kernel which uses
+  Simmel et al. (2002) terminal velocity parameterisation
+- PySDM: Gunn & Kinzer 1949 (``Formulae`` default)
+- May affect collision probabilities even with same kernel, and to a probably negligible extent sedimentation
+
+**Initial superdroplets (from boundary conditions):**
+
+- (###WIP) the two models don't scale the number concentration the same way yet if ``xi_by_dry_air_density != False``.
+- (###WIP) Cleo doesn't generate superdroplets using alpha sampling during runtime
+- Cleo uses circa. 25m grid-box which refreshes each time-step, whereas PySDM uses
+  gridboxes down to circa. -950m which supplies aerosol from below. May cause minor
+  difference in surface ``qvap`` and initial (haze) particle sizes.
+- Cleo initialises dry aerosol, whereas PySDM brings them to their equilibrium wet radii.
 
 
 More Minor Differences
------------------------
+#######################
 
 These are mainly differences in physics formulae or algorithms which could be
 removed or made more similar.
 
-*Could be aligned with alternative choices for PySDM settings*
+**Collisions:**
 
-- **Kinetic effects:** PySDM uses Fuchs-Sutugin corrections to vapour diffusivity and
-  thermal conductivity (``diffusion_kinetics="FuchsSutugin"``), Cleo uses none
-  (PySDM ``diffusion_kinetics="Neglect"`` matches Cleo).
-- **Ventilation:** Cleo includes a ventilation factor in condensation/evaporation, PySDM
-  neglects it by default (PySDM ``ventilation="PruppacherAndRasmussen1979"`` is similar).
-- **Kappa:** Cleo's constants give κ = 1.2454, PySDM uses 1.243.
-- **Collision substepping:** PySDM substeps adaptively (``coalescence_adaptive=True``), Cleo
+- Collision substepping: PySDM substeps adaptively (``coalescence_adaptive=True``), Cleo
   uses a fixed timestep. Both compute γ as in Shima et al. 2009, so
   ``coalescence_adaptive=False`` matches Cleo.
 
-*Could be made more similar but not identical*
+**Condensation:**
 
-- **Diffusivity and conductivity:** depend on T and p in Cleo, constant in PySDM
+- Kinetic effects: PySDM uses Fuchs-Sutugin corrections to vapour diffusivity and
+  thermal conductivity (``diffusion_kinetics="FuchsSutugin"``), Cleo uses none
+  (PySDM ``diffusion_kinetics="Neglect"`` matches Cleo).
+- Kappa: Cleo's constants give κ = 1.2454, PySDM uses 1.243 (needs to be confirmed).
+- Diffusivity and conductivity: depend on T and p in Cleo, constant in PySDM
   (``diffusion_thermics="Neglect"``).
-- **Saturation vapour pressure:** Magnus-type in Cleo, ``FlatauWalkoCotton`` in PySDM.
-- **Kelvin term:** a = 3.3e-7/T m K in Cleo, ~3.1e-7/T m K in PySDM (from σ = 0.072 J m⁻²).
-- **Latent heat:** constant in Cleo, temperature dependent in PySDM (``Kirchhoff``).
+- Saturation vapour pressure: Magnus-type in Cleo, ``FlatauWalkoCotton`` in PySDM.
+- Kelvin term: a = 3.3e-7/T m K in Cleo, ~3.1e-7/T m K in PySDM (from σ = 0.072 J m⁻²).
+- Latent heat: constant in Cleo, temperature dependent in PySDM (``Kirchhoff``).
 
-*A possible approach to the minor differences...*
+**Superdroplet initial positions:**
 
-- Allow PySDM ``Formulae`` options to be set from ``scripts/run_pysdm.py``.
-- Run sensitivity ensembles with PySDM using ``diffusion_kinetics="Neglect"``, then also with
-  ``ventilation="PruppacherAndRasmussen1979"``, and separately with
-  ``coalescence_adaptive=False``.
-- Attribute a difference to these choices if it changes by more than the ensemble spread.
+- Cleo initialises positions per gridbox, whereas PySDM initialises random positions
+  throughout the whole domain. PySDM may therefore have extra noise in droplet
+  positions (about ±6% scatter in number per gridbox)
 
+**Output/Diagnostics:**
 
-Differences in how output is recorded
-------------------------------------------
-
-These need care when comparing the two models' output.
-
-- **Order within a step.** Cleo advects and then runs the microphysics. PySDM does
+- Order within a step: Cleo advects and then runs the microphysics. PySDM does
   the reverse, and its vapour, RH, T and p products are recorded *before* that
   step's advection, so PySDM's vapour output lags by one advection step.
-- **Temperature output.** Cleo records ``temp`` after its microphysics, so it
+- Temperature output: Cleo records ``temp`` after its microphysics, so it
   includes up to 1.25 s of latent heating. PySDM's ``T`` comes from the fixed θ\_d.
