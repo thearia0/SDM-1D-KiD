@@ -53,7 +53,8 @@ class Settings:
         kappa: float = 0.9,
         z_part: tuple | None = None,
         enable_condensation: bool = True,
-        precip: bool = True,
+        enable_collisions: bool = True,
+        enable_terminal_velocity: bool = True,
         formulae: Formulae = None,
         collision_kernel: str = "berry1967",
         colleff: float = 1.0,
@@ -73,7 +74,8 @@ class Settings:
         self.n_sd_per_gridbox = n_sd_per_gridbox
         self.kappa = kappa
         self.particles_per_volume_STP = particles_per_volume_STP
-        self.precip = precip
+        self.enable_collisions = enable_collisions
+        self.enable_terminal_velocity = enable_terminal_velocity
         self.enable_condensation = enable_condensation
         self.z_part = z_part
         self.cloud_water_radius_range = cloud_water_radius_range

@@ -40,7 +40,7 @@ def quickplot_moisture(
     )
 
     ### choose plotting styles
-    if sdm_settings["is_precip"]:
+    if sdm_settings["enable_collisions"]:
         line = {7: ":", 9: "--", 20: "-", 30: "-.", 60: ":"}
         color = {
             7: "black",

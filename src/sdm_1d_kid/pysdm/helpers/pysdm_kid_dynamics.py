@@ -77,7 +77,8 @@ class PySDMKiDDynamics:
             m_mode=float(sds_init["geomean"]) * si.m,
             s_geom=float(sds_init["geosig"]),
             kappa=float(sdm_settings["kappa"]),
-            precip=sdm_settings["is_precip"],
+            enable_collisions=sdm_settings["enable_collisions"],
+            enable_terminal_velocity=sdm_settings["enable_terminal_velocity"],
             collision_kernel=sdm_settings["collision_kernel"],
             colleff=float(sdm_settings["colleff"]),
             save_spec_and_attr_times=save_spec_and_attr_times,
@@ -154,13 +155,15 @@ class PySDMKiDDynamics:
         dynamics.append(EulerianAdvection())
 
         self.products = []
-        if settings.precip:
-            print("PYSDM STATUS: precipitation ON")
+        if settings.enable_collisions:
+            print("PYSDM STATUS: collisions ON")
             self.add_collision_dynamic(dynamics, settings, self.products)
+        if settings.enable_terminal_velocity:
+            print("PYSDM STATUS: sedimentation (terminal velocity) ON")
 
         dynamics.append(
             Displacement(
-                enable_sedimentation=settings.precip,
+                enable_sedimentation=settings.enable_terminal_velocity,
                 precipitation_counting_level_index=int(
                     settings.particle_reservoir_depth / settings.dz
                 ),
@@ -260,7 +263,7 @@ class PySDMKiDDynamics:
                     ),
                 ]
             )
-        if settings.precip:
+        if settings.enable_terminal_velocity:
             self.products.extend(
                 [
                     PySDM_products.SurfacePrecipitation(),
