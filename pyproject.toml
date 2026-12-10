@@ -28,9 +28,10 @@ dependencies = [
   "PyMPDATA-examples",
   "pysdm",
   "ruamel.yaml",
-	"scipy",
+  "scipy",
   "xarray",
   "zarr",
+  "ipykernel>=7.4.0",
 ]
 
 [dependency-groups]
