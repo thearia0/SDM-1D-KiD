@@ -2,6 +2,28 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## [v0.10.0](https://github.com/yoctoyotta1024/SDM-1D-KiD/compare/bf9f6123d442a03add04ff3ad8d26b906a81b0e9..v0.10.0) - 2026-12-10
+#### Bug Fixes
+- ignore original_ensemble_name of renamed datasets when concatenating - ([b1ced01](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/b1ced01b2a5a78c56bf58a2a4e45a9f635bc8529)) - clara.bayley
+- use matplotlib agg in plot comparison script - ([4a8780e](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/4a8780eeff47d4219e8501fdfb36ccf286d54aa8)) - clara.bayley
+#### Documentation
+- update pysdm vs cleo comparison status - ([59ece71](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/59ece71355aaac1b64b6c38ad61a957b755a362f)) - clara.bayley
+#### Features
+- option to also rename ensemble directory when renaming a dataset - ([39e2fcc](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/39e2fcc8f3ddfe22ded9e80bdac8e0bbaf4813e8)) - clara.bayley
+- add script to rename a post-processed dataset - ([43b06a4](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/43b06a497385f3e8cbaf59e77580e0fb8e9fe3d8)) - clara.bayley
+- add booleans to plot/not comparison plots and add plots of DSDs - ([4a2895b](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/4a2895b241de21ed0b39159641aeee9ff3a9b93d)) - clara.bayley
+#### Miscellaneous Chores
+- add scratch directories to ignore - ([bf9f612](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/bf9f6123d442a03add04ff3ad8d26b906a81b0e9)) - clara.bayley
+#### Refactoring
+- add ability to plot each member of ensemble in lineplot - ([eb2fca9](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/eb2fca9d8a4112594197e9bc59a5ce54b0099c14)) - clara.bayley
+- change timesteps of DSD plots - ([02e3666](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/02e36661fdfe0d5b66884cbd92898b8f5a3d3a89)) - clara.bayley
+- minor change to defaults - ([e5f290e](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/e5f290e6963f65b9396c7ce7c5bf11c9d9e0bcd9)) - clara.bayley
+- increase depth of PySDM reservoir - ([abb411f](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/abb411fdcef3423330785fbb6936e661896b3aee)) - clara.bayley
+- include ventilation effect in PySDM - ([5b0a645](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/5b0a645dbe495bba74967d9ce1292c0369b7c15c)) - clara.bayley
+- split precip setting in PySDM into collisions and terminal velocity - ([6e853ea](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/6e853ead5135e77b71446913f691efe0ae54369f)) - clara.bayley
+
+- - -
+
 ## [v0.9.0](https://github.com/yoctoyotta1024/SDM-1D-KiD/compare/099ef0d8374a4cbf6257058c2cfb0fe2337ee948..v0.9.0) - 2026-12-09
 #### Documentation
 - add more minor differences to pysdm vs cleo comparison document - ([5dfc5a7](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/5dfc5a78af2a91b2dad9df9f9a284d6f29c78cc0)) - clara.bayley
