@@ -350,3 +350,183 @@ def plot_hill_precip(cleo_ds, pysdm_ds, figtitlelabel=""):
     )
 
     return fig
+
+
+def _plot_dsds_grid(cleo_ds, pysdm_ds, distrib_calc, ylabel, ylims, rows, times):
+    """Grid of DSDs with rows of heights and columns of times; each DSD has a thin
+    subplot of the difference of the ensemble means (Cleo - PySDM) below it. 'rows' is a dict
+    of row labels and functions of a dataset returning the height to plot. See
+    plot_droplet_size_distributions."""
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    models = {"Cleo": (cleo_ds, "C0"), "PySDM": (pysdm_ds, "C1")}
+    radius_edges = (
+        np.append(cleo_ds.radius_bin_lower.values, cleo_ds.radius_bin_upper.values[-1])
+        * 1e6
+    )  # [um]
+
+    fig = plt.figure(figsize=(16, 18))
+    gs = fig.add_gridspec(
+        nrows=2 * len(rows),
+        ncols=len(times),
+        height_ratios=[3, 1] * len(rows),
+        hspace=0.15,
+        wspace=0.1,
+    )
+
+    for row, (rowlabel, rowheight) in enumerate(reversed(rows.items())):
+        for col, time in enumerate(times):
+            ax = fig.add_subplot(gs[2 * row, col])
+            ax_diff = fig.add_subplot(gs[2 * row + 1, col], sharex=ax)
+
+            means = {}
+            for model, (ds, colour) in models.items():
+                distrib = distrib_calc(ds).sel(
+                    height=rowheight(ds), time_sds=time, method="nearest"
+                )
+                for member in distrib.ensemble:
+                    ax.stairs(
+                        distrib.sel(ensemble=member).values,
+                        radius_edges,
+                        color=colour,
+                        linewidth=0.5,
+                        alpha=0.3,
+                    )
+                means[model] = distrib.mean("ensemble")
+                ax.stairs(
+                    means[model].values,
+                    radius_edges,
+                    color=colour,
+                    linewidth=1.5,
+                    label=model,
+                )
+
+            difference = means["Cleo"].values - means["PySDM"].values
+            ax_diff.stairs(
+                np.where(difference > 0.0, difference, np.nan),
+                radius_edges,
+                color=models["Cleo"][1],  # Cleo > PySDM
+            )
+            ax_diff.stairs(
+                -1.0 * np.where(difference < 0.0, difference, np.nan),
+                radius_edges,
+                color=models["PySDM"][1],  # Cleo < PySDM
+            )
+            ax_diff.axhline(0.0, color="grey", linestyle="--", linewidth=0.8)
+
+            ### --- axes scales, limits and labels --- ###
+            ax.set_xscale("log")
+            ax.set_yscale("log")
+            ax.set_xlim([1e-2, 5e3])
+            ax.set_ylim(ylims)
+            ax_diff.set_yscale("log")
+            ax_diff.set_ylim(ylims)
+            ax.tick_params(labelbottom=False)
+            if row == 0:
+                ax.set_title(f"t = {time:.0f} s")
+            if row == len(rows) - 1:
+                ax_diff.set_xlabel("radius / µm")
+            else:
+                ax_diff.tick_params(labelbottom=False)
+            if col == 0:
+                ax.set_ylabel(f"{rowlabel}\n{ylabel}")
+                ax_diff.set_ylabel("|Cleo -\nPySDM|")
+            else:
+                ax.tick_params(labelleft=False)
+                ax_diff.tick_params(labelleft=False)
+            if row == 0 and col == 0:
+                ax.legend(loc="upper right")
+
+    return fig
+
+
+def plot_droplet_size_distributions(cleo_ds, pysdm_ds, figtitlelabel=""):
+    """Droplet size distributions (DSDs) of Cleo and PySDM at selected heights (rows)
+    and times (columns), with a thin subplot below each DSD of their difference, Cleo - PySDM.
+    Returns two figures: one for the number DSD, dN/dln(r), and one for the mass DSD, dm/dln(r).
+
+    Heights are nearest: the top gridbox of the reservoir below the surface, the lowest
+    gridbox above the surface, 700 m (just above cloud base), and mid-cloud and cloud-top
+    from Cleo (see get_cleo_cloud_heights). Times are nearest 0, 250, 500 and 1000s.
+
+    Thin lines are the ensemble members and thick lines the ensemble mean. The difference is of
+    the ensemble means. Note: Cleo's radius bins include the solute volume, PySDM's exclude it.
+    """
+    import numpy as np
+
+    if not np.allclose(cleo_ds.radius_bin, pysdm_ds.radius_bin):
+        raise ValueError("Cleo and PySDM datasets have different radius bins")
+
+    def get_cleo_cloud_heights(cleo_ds, qcloud_threshold=0.01):
+        """Heights of the middle and top of the cloud [m] from Cleo's ensemble mean cloud water
+        mixing ratio, "qcloud" [g/kg], at the time of maximum ensemble mean liquid water path.
+
+        Cloud is where qcloud > 'qcloud_threshold' [g/kg]. Mid-cloud is halfway between the
+        lowest and highest cloudy gridbox centres and cloud-top is the highest cloudy gridbox centre.
+        Returns (cloud-base height, mid-cloud height, cloud-top height, reference time).
+        """
+        lwp = cleo_ds.lwp.mean("ensemble")
+        time_ref = float(lwp.idxmax("time"))
+        qcloud = cleo_ds.qcloud.mean("ensemble").sel(time=time_ref).compute()
+        cloud_heights = qcloud.height.where(qcloud > qcloud_threshold, drop=True)
+        if cloud_heights.size == 0:
+            raise ValueError(
+                f"no cloud (qcloud > {qcloud_threshold} g/kg) in Cleo at time of max. LWP"
+            )
+
+        cloud_base, cloud_top = float(cloud_heights.min()), float(cloud_heights.max())
+        cloud_mid = 0.5 * (cloud_base + cloud_top)
+
+        return cloud_base, cloud_mid, cloud_top, time_ref
+
+    ### select times and heights to plot
+    times = [0.0, 250.0, 500.0, 1000.0]  # [s]
+    _, cloud_mid, cloud_top, time_ref = get_cleo_cloud_heights(cleo_ds)
+    logger.info(
+        f"mid-cloud {cloud_mid:.2f}m and cloud-top {cloud_top:.2f}m from Cleo at time = {time_ref}s"
+    )
+
+    def reservoir_top(ds):
+        return float(ds.height[(ds.height_upper <= 0.0).values].max())
+
+    def surface(ds):
+        return float(ds.height[(ds.height_lower >= 0.0).values].min())
+
+    rows = {  # row label: function returning the height [m] of a dataset to plot
+        "reservoir top": reservoir_top,
+        "0 m (surface)": surface,
+        "700 m": lambda ds: 700.0,
+        f"mid-cloud ({cloud_mid:.0f} m)": lambda ds: cloud_mid,
+        f"cloud-top ({cloud_top:.0f} m)": lambda ds: cloud_top,
+    }
+
+    ### (optional) print times and heights for info.
+    for model, ds in {"Cleo": cleo_ds, "PySDM": pysdm_ds}.items():
+        heights = [
+            float(ds.height.sel(height=rowheight(ds), method="nearest"))
+            for rowheight in rows.values()
+        ]
+        sds_times = [
+            float(ds.time_sds.sel(time_sds=t, method="nearest")) for t in times
+        ]
+        logger.info(f"{model} DSDs at heights = {heights}m and times = {sds_times}s")
+
+    ### plotting
+    def number_distrib(ds):
+        return ds.numconc_distrib / ds.radius_bin_dlnr
+
+    def mass_distrib(ds):
+        return ds.mass_distrib / ds.radius_bin_dlnr
+
+    figs = []
+    for distrib, ylabel, ylims in [
+        (number_distrib, "dN/dln(r)\n/ cm$^{-3}$", [1e-6, 1e4]),
+        (mass_distrib, "dm/dln(r)\n/ g m$^{-3}$", [1e-8, 1e1]),
+    ]:
+        fig = _plot_dsds_grid(cleo_ds, pysdm_ds, distrib, ylabel, ylims, rows, times)
+        name = "Number" if distrib is number_distrib else "Mass"
+        fig.suptitle(f"KiD {name} Size Distributions {figtitlelabel}".strip(), y=0.91)
+        figs.append(fig)
+
+    return figs
