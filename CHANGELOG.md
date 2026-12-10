@@ -2,6 +2,12 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## [v0.10.1](https://github.com/yoctoyotta1024/SDM-1D-KiD/compare/2f3b16cf9620b3849fca35a6fa7dfc507b3ec889..v0.10.1) - 2026-12-10
+#### Bug Fixes
+- constant water vapour boundary conditions in Cleo and PySDM KiD - ([2f3b16c](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/2f3b16cf9620b3849fca35a6fa7dfc507b3ec889)) - clara.bayley
+
+- - -
+
 ## [v0.10.0](https://github.com/yoctoyotta1024/SDM-1D-KiD/compare/bf9f6123d442a03add04ff3ad8d26b906a81b0e9..v0.10.0) - 2026-12-10
 #### Bug Fixes
 - ignore original_ensemble_name of renamed datasets when concatenating - ([b1ced01](https://github.com/yoctoyotta1024/SDM-1D-KiD/commit/b1ced01b2a5a78c56bf58a2a4e45a9f635bc8529)) - clara.bayley
