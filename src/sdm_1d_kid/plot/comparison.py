@@ -224,7 +224,13 @@ def plot_surface_precipitation(cleo_ds, pysdm_ds, figtitlelabel=""):
         ### --- Cleo and PySDM --- ###
         for model, (ds, colour) in models.items():
             plot_ensemble_line(
-                ax_models, ds.time, ds[name], "time", color=colour, label=model
+                ax_models,
+                ds.time,
+                ds[name],
+                "time",
+                color=colour,
+                label=model,
+                plot_each_member=True,
             )
         ax_models.set_ylabel(f"{ylabel}\n/ {units}")
 
