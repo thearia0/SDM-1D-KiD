@@ -111,6 +111,7 @@ def open_datasets(cleo_datasets, pysdm_datasets):
     ### --- SCRIPT INPUT PARAMETERS --- ###
     ignore_attrs = [
         "config.run_ensemble.ensemble_name",
+        "config.run_ensemble.original_ensemble_name",  # set by rename_dataset.py
         "config.run_ensemble.ensemble_size",
         "config.run_ensemble.run_name",
         "config.generate_inputfiles.superdroplet_initialisation.alpha_seed",
