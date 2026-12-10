@@ -11,9 +11,9 @@
 ### ------------- generic input parameters ------------- ###
 ### _NOTE_: best to use absolute paths here
 machine=${1:-"levante"}                                    # machine, either "levante" or "vanilla"
-path2sdm1dkid=${2:-"/home/m/m300950/SDM-1D-KiD"}           # path to SDM-1D-KiD repository
-path2build=${3:-"/home/m/m300950/SDM-1D-KiD/build"}        # path to build directory (will be created)
-python=${4:-"/home/m/m300950/SDM-1D-KiD/.venv/bin/python"} # path to sdm1dkid python interpreter
+path2sdm1dkid=${2:-"/home/m/m301362/SDM-1D-KiD"}           # path to SDM-1D-KiD repository
+path2build=${3:-"/home/m/m301362/SDM-1D-KiD/build"}        # path to build directory (will be created)
+python=${4:-"/home/m/m301362/SDM-1D-KiD/.venv/bin/python"} # path to sdm1dkid python interpreter
 yacyaxtroot=${5:-"/work/mh0731/m300950/yacyaxt/gcc"}       # path to [...]/yac and [...]/yaxt directories for Cleo
 ### ---------------------------------------------------- ###
 

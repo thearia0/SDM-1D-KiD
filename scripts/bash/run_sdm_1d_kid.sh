@@ -4,12 +4,12 @@
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1
 #SBATCH --mem=10G
-#SBATCH --time=00:30:00
-#SBATCH --mail-user=clara.bayley@mpimet.mpg.de
+#SBATCH --time=08:00:00
+#SBATCH --mail-user=daria.klimaszewska@mpimet.mpg.de
 #SBATCH --mail-type=FAIL
 #SBATCH --account=mh0731
-#SBATCH --output=./build/log/run_sdm_1d_kid_out.%j.out
-#SBATCH --error=./build/log/run_sdm_1d_kid_err.%j.out
+#SBATCH --output=./build/log/run_sdm_1d_kid.%j.out
+#SBATCH --error=./build/log/run_sdm_1d_kid.%j.out
 
 ### script to launch python scripts for ensembles of runs of various 1-D KiD setups,
 ### either for Levante HPC or a generic "vanilla" computer.
@@ -24,15 +24,20 @@
 ### _NOTE_: best to use absolute paths here
 machine=${1:-"levante"}                                    # machine, either "levante" or "vanilla"
 model=${2:-"cleo"}                                         # model, either "cleo" "pysdm" or "bulk"
-run_flags=${3:-""}                                         # flags to pass to run_[model].py script
-path2sdm1dkid=${4:-"/home/m/m300950/SDM-1D-KiD"}           # path to SDM-1D-KiD repository
-path2build=${5:-"/home/m/m300950/SDM-1D-KiD/build"}        # path to build directory (will be created)
-python=${6:-"/home/m/m300950/SDM-1D-KiD/.venv/bin/python"} # path to sdm1dkid python interpreter
+run_flags=${3:-"--do_inputfiles --do_run_model --do_postprocess --do_plot_results"}                                         # flags to pass to run_[model].py script
+path2sdm1dkid=${4:-"/home/m/m301362/SDM-1D-KiD"}           # path to SDM-1D-KiD repository
+path2build=${5:-"/home/m/m301362/SDM-1D-KiD/build"}        # path to build directory (will be created)
+python=${6:-"/home/m/m301362/SDM-1D-KiD/.venv/bin/python"} # path to sdm1dkid python interpreter
 ### ---------------------------------------------------- ###
 
 ### --------- extra run parameters for Cleo ---------- ###
-cleo_ensemble_name="testing"
-cleo_ensemble_size=2
+### --------- extra run parameters for Cleo ---------- ###
+cleo_ensemble_name="aeorosl_6_e8"
+cleo_ensemble_size=10
+# cleo_max_parallel=8 # max. no. of ensemble members to run at the same time (1 = one after another)
+# cleo_nthreads=16    # OpenMP threads per member ("" = default, see run_cleo.py)
+# cleo_logdir="./build/log/runs/cleo"      # directory for logs of members run in parallel ("" = default, see run_cleo.py)
+### ---------------------------------------------------- ###
 ### ---------------------------------------------------- ###
 
 ### ------- extra run parameters for bulk scheme ------- ###
