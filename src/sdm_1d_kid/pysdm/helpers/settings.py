@@ -89,8 +89,11 @@ class Settings:
 
         ### Initial PySDM SDM Superdroplets Conditions
         apprx_w1 = rhod_w_const / self.formulae.constants.rho_STP
+        reservoir_extra_ngbxs = (
+            4  # reservoir_extra_ngbxs*dz = extra depth margin of reservoir
+        )
         self.particle_reservoir_depth = (
-            (2 * apprx_w1 * t_1 / np.pi) // self.dz + 1
+            (2 * apprx_w1 * t_1 / np.pi) // self.dz + 1 + reservoir_extra_ngbxs
         ) * self.dz
         a, b = cmn.get_initial_spectrum_and_size_range(
             norm_factor=particles_per_volume_STP / self.formulae.constants.rho_STP,
