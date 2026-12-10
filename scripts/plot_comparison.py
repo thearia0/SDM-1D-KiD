@@ -142,6 +142,8 @@ def main(
     do_plot_hill=True,
     do_plot_dsds=True,
 ):
+    import matplotlib
+
     from sdm_1d_kid.plot import comparison
     from sdm_1d_kid.plot.plot_helpers import save_or_show_figure, set_seaborn_plot_style
 
@@ -149,10 +151,12 @@ def main(
         return filename + (f"_{figlabel}" if figlabel else "") + ".png"
 
     args = parse_arguments()
-    if args.savefigpath is not None and not args.savefigpath.is_dir():
-        raise FileNotFoundError(
-            f"directory to save figures in does not exist: {args.savefigpath}"
-        )
+    if args.savefigpath is not None:
+        matplotlib.use("Agg")
+        if not args.savefigpath.is_dir():
+            raise FileNotFoundError(
+                f"directory to save figures in does not exist: {args.savefigpath}"
+            )
 
     # open datasets and cut out any reservoir below the surface
     cleo_ds_full, pysdm_ds_full = open_datasets(args.cleo_datasets, args.pysdm_datasets)
