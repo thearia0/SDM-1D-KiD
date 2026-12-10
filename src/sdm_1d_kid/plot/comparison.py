@@ -366,7 +366,7 @@ def _plot_dsds_grid(cleo_ds, pysdm_ds, distrib_calc, ylabel, ylims, rows, times)
         * 1e6
     )  # [um]
 
-    fig = plt.figure(figsize=(16, 18))
+    fig = plt.figure(figsize=(20, 18))
     gs = fig.add_gridspec(
         nrows=2 * len(rows),
         ncols=len(times),
@@ -448,7 +448,7 @@ def plot_droplet_size_distributions(cleo_ds, pysdm_ds, figtitlelabel=""):
 
     Heights are nearest: the top gridbox of the reservoir below the surface, the lowest
     gridbox above the surface, 700 m (just above cloud base), and mid-cloud and cloud-top
-    from Cleo (see get_cleo_cloud_heights). Times are nearest 0, 250, 500 and 1000s.
+    from Cleo (see get_cleo_cloud_heights). Times are nearest 0, 12.5, 250, 500 and 1000s.
 
     Thin lines are the ensemble members and thick lines the ensemble mean. The difference is of
     the ensemble means. Note: Cleo's radius bins include the solute volume, PySDM's exclude it.
@@ -481,7 +481,7 @@ def plot_droplet_size_distributions(cleo_ds, pysdm_ds, figtitlelabel=""):
         return cloud_base, cloud_mid, cloud_top, time_ref
 
     ### select times and heights to plot
-    times = [0.0, 250.0, 500.0, 1000.0]  # [s]
+    times = [0.0, 12.5, 250.0, 500.0, 1000.0]  # [s]
     _, cloud_mid, cloud_top, time_ref = get_cleo_cloud_heights(cleo_ds)
     logger.info(
         f"mid-cloud {cloud_mid:.2f}m and cloud-top {cloud_top:.2f}m from Cleo at time = {time_ref}s"
