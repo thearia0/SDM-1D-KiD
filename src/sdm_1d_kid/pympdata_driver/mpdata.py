@@ -73,7 +73,8 @@ class MPDATA:
             )
             if k == "qvap":
                 data = qv_of_zZ_at_t0(arakawa_c.z_scalar_coord(grid))
-                bcs = (Extrapolated(dim=INNER),)
+                # fixed q_v (initial value of lowest gridbox) in lower and upper halos
+                bcs = (Constant(value=float(data[0])),)
             else:
                 data = np.zeros(grid)
                 bcs = (Constant(value=0),)

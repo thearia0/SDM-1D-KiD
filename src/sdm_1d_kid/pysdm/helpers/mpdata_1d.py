@@ -22,7 +22,7 @@ from functools import cached_property
 
 import numpy as np
 from PyMPDATA import ScalarField, Solver, Stepper, VectorField
-from PyMPDATA.boundary_conditions import Extrapolated
+from PyMPDATA.boundary_conditions import Constant, Extrapolated
 from PySDM.impl import arakawa_c
 
 
@@ -56,10 +56,12 @@ class MPDATA_1D:
             halo=self._options.n_halo,
             boundary_conditions=bcs,
         )
+        advectee = advectee_of_zZ_at_t0(zZ_scalar)
         self._advectee = ScalarField(
-            data=advectee_of_zZ_at_t0(zZ_scalar),
+            data=advectee,
             halo=self._options.n_halo,
-            boundary_conditions=bcs,
+            # fixed q_v (initial value of lowest gridbox) in lower and upper halos
+            boundary_conditions=(Constant(value=float(advectee[0])),),
         )
 
     @cached_property

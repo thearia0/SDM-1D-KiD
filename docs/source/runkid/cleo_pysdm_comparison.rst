@@ -27,6 +27,10 @@ The same in Cleo and PySDM
   with ``update_thd=False``.
 - **Vapour:** changes from condensation are kept from one step to the next, and
   neither model feeds an advective tendency into its condensation substeps.
+- **Vapour boundary conditions:** q\_v in the halos below and above the domain is
+  fixed at its initial surface value (PyMPDATA's ``Constant`` boundary condition)
+  in both PySDM and Cleo. With w ≥ 0 the upper halo may be felt by MPDATA's
+  corrective iterations in the top couple of gridbox(es) (above circa. 3000m).
 
 **Initial Droplet Size Distribution (DSD):**
 
